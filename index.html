@@ -1,0 +1,2392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="theme-color" content="#7F77DD"/>
+<title>Brain Blast</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#ece9ff;min-height:100vh;display:flex;justify-content:center;}
+#app{width:100%;max-width:430px;background:#fff;min-height:100vh;}
+.screen{display:none;}
+.screen.active{display:block;}
+
+/* SETUP */
+.setup-wrap{padding:3rem 1.5rem 2rem;text-align:center;}
+.brain-icon{width:110px;height:110px;background:linear-gradient(135deg,#6C5CE7,#00B894);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:52px;margin:0 auto 1.25rem;box-shadow:0 8px 28px rgba(108,92,231,.4);}
+.setup-title{font-size:30px;font-weight:800;color:#1a1a2e;margin-bottom:.6rem;}
+.setup-sub{font-size:17px;color:#555;margin-bottom:2rem;line-height:1.7;}
+.name-input{width:100%;padding:18px;font-size:20px;text-align:center;border:2.5px solid #c5bfff;border-radius:16px;background:#fff;color:#1a1a2e;margin-bottom:14px;outline:none;}
+.name-input:focus{border-color:#6C5CE7;}
+.group-input{width:100%;padding:16px;font-size:18px;text-align:center;border:2.5px solid #c5bfff;border-radius:16px;background:#fff;color:#1a1a2e;margin-bottom:10px;outline:none;}
+.group-input:focus{border-color:#6C5CE7;}
+.group-hint{font-size:15px;color:#666;margin-bottom:1.75rem;line-height:1.6;}
+.start-btn{width:100%;padding:22px;background:linear-gradient(135deg,#6C5CE7,#4834D4);color:#fff;border:none;border-radius:18px;font-size:22px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(108,92,231,.5);transition:transform .1s;}
+.start-btn:active{transform:scale(.97);}
+
+/* HOME */
+.home-wrap{padding:2rem 1.5rem 1.5rem;}
+.home-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;}
+.home-greeting{font-size:24px;font-weight:800;color:#1a1a2e;}
+.home-sub-text{font-size:15px;color:#555;margin-top:2px;}
+.avatar{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#6C5CE7,#00B894);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;cursor:pointer;flex-shrink:0;}
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:1.5rem;}
+.stat-card{background:#f0eeff;border-radius:16px;padding:16px 8px;text-align:center;}
+.stat-num{font-size:26px;font-weight:800;color:#6C5CE7;}
+.stat-lbl{font-size:13px;color:#555;margin-top:4px;font-weight:600;}
+.session-btn{width:100%;padding:22px;background:linear-gradient(135deg,#6C5CE7,#4834D4);color:#fff;border:none;border-radius:18px;font-size:20px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(108,92,231,.5);margin-bottom:1.5rem;}
+.session-btn:active{transform:scale(.97);}
+
+/* LEADERBOARD */
+.lb-section{margin-bottom:1.5rem;}
+.lb-title{font-size:16px;font-weight:700;color:#444;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.lb-refresh{font-size:14px;color:#6C5CE7;cursor:pointer;margin-left:auto;font-weight:700;}
+.lb-card{background:#f0eeff;border-radius:18px;overflow:hidden;}
+.lb-row{display:flex;align-items:center;padding:14px 16px;gap:12px;border-bottom:2px solid #e4e0ff;}
+.lb-row:last-child{border-bottom:none;}
+.lb-row.me{background:#e4e0ff;}
+.lb-rank{font-size:22px;width:32px;text-align:center;flex-shrink:0;}
+.lb-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#6C5CE7,#00B894);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#fff;flex-shrink:0;}
+.lb-info{flex:1;min-width:0;}
+.lb-name{font-size:17px;font-weight:700;color:#1a1a2e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lb-detail{font-size:13px;color:#666;margin-top:2px;}
+.lb-score{font-size:20px;font-weight:800;color:#6C5CE7;flex-shrink:0;}
+.lb-empty{text-align:center;padding:1.5rem;font-size:16px;color:#666;}
+.lb-loading{text-align:center;padding:1rem;font-size:16px;color:#666;}
+
+/* TABS */
+.tab-bar{display:flex;gap:0;border-bottom:3px solid #e4e0ff;margin-bottom:1.25rem;}
+.tab{flex:1;padding:14px;text-align:center;font-size:16px;font-weight:700;color:#888;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-3px;}
+.tab.active{color:#6C5CE7;border-bottom-color:#6C5CE7;}
+
+/* COGNITIVE DOMAIN FILTER */
+.domain-filter{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px;}
+.domain-chip{padding:8px 14px;border-radius:20px;font-size:13px;font-weight:800;border:2.5px solid transparent;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.domain-chip:active{transform:scale(.95);}
+.domain-chip.all{background:#f0eeff;color:#4834D4;border-color:#c5bfff;}
+.domain-chip.all.active{background:#4834D4;color:#fff;border-color:#4834D4;}
+.domain-chip.memory{background:#fff4e0;color:#a05c00;border-color:#ffd699;}
+.domain-chip.memory.active{background:#ff9f43;color:#fff;border-color:#ff9f43;}
+.domain-chip.attention{background:#e8f7ff;color:#0077b6;border-color:#90d5f5;}
+.domain-chip.attention.active{background:#45aaf2;color:#fff;border-color:#45aaf2;}
+.domain-chip.executive{background:#fff0f6;color:#c2185b;border-color:#f8a5c2;}
+.domain-chip.executive.active{background:#fd79a8;color:#fff;border-color:#fd79a8;}
+.domain-chip.reaction{background:#d4f5e9;color:#1a7a4a;border-color:#80d9b0;}
+.domain-chip.reaction.active{background:#00c48c;color:#fff;border-color:#00c48c;}
+.domain-chip.language{background:#f3e8ff;color:#7b2d8b;border-color:#d5a5e8;}
+.domain-chip.language.active{background:#a55eea;color:#fff;border-color:#a55eea;}
+.practice-card-domains{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;justify-content:center;}
+.domain-tag{font-size:10px;font-weight:800;padding:3px 7px;border-radius:10px;line-height:1.3;}
+.domain-tag.memory{background:#fff4e0;color:#a05c00;}
+.domain-tag.attention{background:#e8f7ff;color:#0077b6;}
+.domain-tag.executive{background:#fff0f6;color:#c2185b;}
+.domain-tag.reaction{background:#d4f5e9;color:#1a7a4a;}
+.domain-tag.language{background:#f3e8ff;color:#7b2d8b;}
+/* EXERCISE DOMAIN FOOTER */
+.ex-domain-footer{margin:1rem 1.5rem .5rem;padding:14px 16px;border-radius:16px;background:#d4f5e9;border:2px solid #00c48c;}
+.ex-domain-footer-title{font-size:13px;font-weight:800;color:#000;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.ex-domain-tags{display:flex;flex-wrap:wrap;gap:6px;}
+.ex-domain-tag{padding:6px 12px;border-radius:12px;font-size:13px;font-weight:800;color:#000;background:rgba(255,255,255,.6);}
+.practice-title{font-size:16px;color:#555;margin-bottom:10px;text-align:center;font-weight:600;}
+.practice-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.practice-card{background:#f0eeff;border:2.5px solid #c5bfff;border-radius:16px;padding:18px 12px;text-align:center;cursor:pointer;transition:transform .1s,background .15s;}
+.practice-card:active{transform:scale(.95);background:#dbd6ff;}
+.practice-card-icon{font-size:32px;margin-bottom:6px;}
+.practice-card-name{font-size:15px;font-weight:700;color:#4834D4;line-height:1.3;}
+
+/* SESSION */
+.sess-header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:2px solid #e4e0ff;}
+.sess-top{display:flex;align-items:center;justify-content:space-between;padding:.9rem 1rem;}
+.sess-ex-name{font-size:16px;font-weight:700;color:#444;}
+.sess-timers{display:flex;gap:8px;align-items:center;}
+.timer-pill{border-radius:20px;padding:8px 16px;font-size:16px;font-weight:800;}
+.ex-t{background:#e4e0ff;color:#4834D4;}
+.ex-t.warn{background:#fff4e0;color:#a05c00;}
+.ex-t.danger{background:#ffe8e8;color:#c0392b;}
+.total-t{background:#f0eeff;color:#666;font-size:14px;}
+.prog-bars{height:8px;display:flex;gap:2px;padding:0 1rem 8px;}
+.prog-seg{flex:1;border-radius:4px;background:#e4e0ff;overflow:hidden;}
+.prog-seg-fill{height:100%;background:#6C5CE7;transition:width .5s;}
+.prog-seg.done .prog-seg-fill{background:#00B894;width:100%!important;}
+.ex-body{padding:1.25rem 1.5rem;}
+.ex-prompt{font-size:18px;color:#444;text-align:center;margin-bottom:.9rem;line-height:1.6;font-weight:600;}
+.round-badge{text-align:center;font-size:15px;color:#666;margin-bottom:.6rem;font-weight:600;}
+.ex-big{font-size:58px;font-weight:800;color:#1a1a2e;text-align:center;margin:1rem 0;letter-spacing:6px;}
+.ex-medium{font-size:36px;font-weight:800;color:#1a1a2e;text-align:center;margin:1rem 0;}
+.answer-input{width:100%;padding:18px;font-size:24px;text-align:center;border:2.5px solid #c5bfff;border-radius:16px;background:#fff;color:#1a1a2e;margin-bottom:12px;outline:none;}
+.answer-input:focus{border-color:#6C5CE7;}
+.submit-btn{width:100%;padding:18px;background:linear-gradient(135deg,#6C5CE7,#4834D4);color:#fff;border:none;border-radius:16px;font-size:20px;font-weight:700;cursor:pointer;}
+.submit-btn:active{opacity:.85;}
+.feedback{text-align:center;font-size:18px;font-weight:700;padding:14px;border-radius:14px;margin:10px 0;display:none;}
+.feedback.correct{background:#d4f5e9;color:#1a7a4a;display:block;}
+.feedback.wrong{background:#ffe8e8;color:#c0392b;display:block;}
+.score-ticker{text-align:center;font-size:15px;color:#555;margin-bottom:.6rem;font-weight:600;}
+.score-ticker b{color:#6C5CE7;}
+
+/* MISSING NUMBER */
+
+/* SCHULTE */
+.schulte-grid{display:grid;gap:6px;margin:.4rem auto;max-width:300px;}
+.schulte-cell{aspect-ratio:1;background:#f0eeff;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;cursor:pointer;color:#1a1a2e;border:2px solid #c5bfff;-webkit-tap-highlight-color:transparent;}
+.schulte-cell.found{background:#d4f5e9;color:#1a7a4a;border-color:#00B894;}
+.schulte-cell.wrong-tap{background:#ffe8e8;}
+.schulte-next{font-size:18px;text-align:center;color:#4834D4;font-weight:800;margin-bottom:6px;}
+
+/* TILES */
+.tile-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:.6rem 0;}
+.tile{aspect-ratio:1;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;}
+.tile:active{transform:scale(.9);}
+.tile-h{background:linear-gradient(135deg,#6C5CE7,#4834D4);}
+.tile-h span{color:#fff;font-size:17px;font-weight:800;}
+.tile-s{background:#f0eeff;border:2px solid #c5bfff;}
+.tile-m{background:#d4f5e9;border:2px solid #00B894;}
+
+
+/* CORSI BLOCK */
+.corsi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:1rem auto;max-width:320px;}
+.corsi-block{aspect-ratio:1;border-radius:16px;background:#e4e0ff;border:3px solid #c5bfff;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,transform .1s;}
+.corsi-block.lit{background:#6C5CE7;border-color:#4834D4;transform:scale(1.08);box-shadow:0 0 20px rgba(108,92,231,.6);}
+.corsi-block.correct{background:#00B894;border-color:#00a07e;}
+.corsi-block.wrong{background:#d63031;border-color:#b71c1c;}
+.corsi-block.disabled{pointer-events:none;opacity:.7;}
+.corsi-level{text-align:center;font-size:17px;font-weight:800;color:#6C5CE7;margin-bottom:4px;}
+.corsi-dots{display:flex;justify-content:center;gap:8px;margin:.5rem 0;}
+.corsi-dot{width:16px;height:16px;border-radius:50%;background:#e4e0ff;border:2px solid #c5bfff;}
+.corsi-dot.filled{background:#6C5CE7;border-color:#4834D4;}
+.corsi-dot.active{background:#fff;border-color:#6C5CE7;box-shadow:0 0 0 2px #6C5CE7;}
+
+/* STROOP */
+.stroop-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:1rem;}
+.stroop-btn{padding:20px;font-size:18px;font-weight:700;border-radius:16px;border:2.5px solid #c5bfff;background:#f0eeff;color:#1a1a2e;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+
+/* PATTERN */
+.pattern-grid{display:grid;gap:6px;margin:.6rem auto;max-width:260px;}
+.pcell{aspect-ratio:1;border-radius:11px;background:#f0eeff;border:2px solid #c5bfff;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.pcell.lit{background:#6C5CE7;border-color:#4834D4;}
+.pcell.sel{background:#b3acf0;border-color:#6C5CE7;}
+
+/* ODD ONE OUT */
+.odd-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:1rem 0;}
+.odd-btn{padding:24px 12px;font-size:19px;font-weight:700;border-radius:16px;border:2.5px solid #c5bfff;background:#f0eeff;color:#1a1a2e;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+
+/* NUMBER SEQUENCE */
+.nseq-display{display:flex;justify-content:center;align-items:center;gap:16px;min-height:90px;margin:1rem 0;flex-wrap:wrap;}
+.nseq-digit{width:70px;height:70px;border-radius:16px;background:#6C5CE7;color:#fff;font-size:36px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(108,92,231,.4);transition:opacity .3s;}
+.nseq-digit.hidden{opacity:0;}
+.nseq-digit.dim{background:#e4e0ff;color:#6C5CE7;}
+.nseq-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:.75rem auto;max-width:260px;}
+.nseq-btn{aspect-ratio:1;border-radius:16px;background:#f0eeff;border:2.5px solid #c5bfff;font-size:30px;font-weight:800;color:#1a1a2e;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;transition:background .1s;}
+.nseq-btn:active{background:#dbd6ff;}
+.nseq-btn.correct{background:#d4f5e9;border-color:#00B894;color:#1a7a4a;}
+.nseq-btn.wrong{background:#ffe8e8;border-color:#d63031;color:#c0392b;}
+.nseq-level{text-align:center;font-size:15px;font-weight:700;color:#6C5CE7;margin-bottom:4px;}
+.nseq-dots{display:flex;justify-content:center;gap:8px;margin:.5rem 0;}
+.nseq-dot{width:18px;height:18px;border-radius:50%;background:#e4e0ff;border:2px solid #c5bfff;}
+.nseq-dot.filled{background:#6C5CE7;border-color:#4834D4;}
+.nseq-dot.active{background:#fff;border-color:#6C5CE7;box-shadow:0 0 0 2px #6C5CE7;}
+
+/* REMEMBER THE SEQUENCE */
+.rseq-show-grid{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:1.5rem 0;}
+.rseq-show-cell{width:72px;height:72px;border-radius:16px;background:#f0eeff;border:2.5px solid #c5bfff;display:flex;align-items:center;justify-content:center;font-size:40px;}
+.rseq-show-num{font-size:13px;font-weight:700;color:#6C5CE7;text-align:center;margin-top:4px;}
+.rseq-countdown{font-size:52px;font-weight:800;color:#6C5CE7;text-align:center;margin:1.5rem 0;}
+.rseq-pick-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:.75rem 0;}
+.rseq-pick-cell{aspect-ratio:1;border-radius:14px;background:#f0eeff;border:2.5px solid #c5bfff;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative;}
+.rseq-pick-cell.selected{background:#e4e0ff;border-color:#6C5CE7;}
+.rseq-pick-cell.correct{background:#d4f5e9;border-color:#00B894;}
+.rseq-pick-cell.wrong{background:#ffe8e8;border-color:#d63031;}
+.rseq-pick-cell.missed{background:#fff4e0;border-color:#f0a500;}
+.rseq-seq-num{position:absolute;top:3px;right:5px;font-size:12px;font-weight:800;color:#6C5CE7;}
+.rseq-progress{display:flex;justify-content:center;gap:8px;margin:.5rem 0;}
+.rseq-prog-dot{width:20px;height:20px;border-radius:50%;background:#e4e0ff;border:2px solid #c5bfff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#6C5CE7;}
+.rseq-prog-dot.done{background:#6C5CE7;color:#fff;border-color:#4834D4;}
+.rseq-prog-dot.active{background:#fff;border-color:#6C5CE7;color:#6C5CE7;}
+
+/* WORD ASSOCIATION */
+.wa-word{font-size:38px;font-weight:800;color:#1a1a2e;text-align:center;margin:1.25rem 0;padding:16px;background:#f0eeff;border-radius:16px;}
+.wa-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:.75rem 0;}
+.wa-btn{padding:22px 10px;font-size:18px;font-weight:700;border-radius:16px;border:2.5px solid #c5bfff;background:#f0eeff;color:#1a1a2e;cursor:pointer;-webkit-tap-highlight-color:transparent;line-height:1.3;}
+
+/* SPOT THE DIFFERENCE */
+.std-container{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:.5rem 0;}
+.std-panel{background:#f0eeff;border-radius:16px;padding:10px;border:2.5px solid #c5bfff;}
+.std-label{text-align:center;font-size:15px;font-weight:800;color:#4834D4;margin-bottom:8px;}
+.std-grid{display:grid;gap:5px;}
+.std-cell{aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:34px;cursor:pointer;background:#fff;border:2.5px solid #d0caff;-webkit-tap-highlight-color:transparent;transition:transform .1s;}
+.std-cell:active{transform:scale(.92);}
+.std-cell.highlight{background:#d4f5e9;border-color:#00B894;box-shadow:0 0 0 3px #00B894;}
+.std-cell.wrong-tap{background:#ffe8e8;border-color:#d63031;}
+.rt-rule-banner{background:linear-gradient(135deg,#6C5CE7,#4834D4);color:#fff;border-radius:18px;padding:18px 18px;text-align:center;margin:.75rem 0;}
+.rt-rule-label{font-size:13px;font-weight:700;opacity:.85;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.rt-rule-text{font-size:19px;font-weight:800;line-height:1.4;}
+.rt-arena{display:flex;align-items:center;justify-content:center;height:200px;margin:.5rem 0;}
+.rt-verdict{text-align:center;font-size:24px;font-weight:800;min-height:36px;margin:.25rem 0;}
+.rt-verdict.hit{color:#00B894;}.rt-verdict.miss{color:#d63031;}.rt-verdict.wrong{color:#d63031;}
+.rt-tally{display:flex;justify-content:center;gap:28px;margin:.25rem 0;}
+.rt-tally-item{text-align:center;}
+.rt-tally-num{font-size:28px;font-weight:800;color:#4834D4;}
+.rt-tally-lbl{font-size:14px;color:#555;font-weight:600;}
+
+/* AI LOADING */
+.ai-loading{text-align:center;padding:2rem 1rem;}
+.ai-spinner{width:44px;height:44px;border:4px solid #e4e0ff;border-top-color:#6C5CE7;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 1rem;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.ai-badge{display:inline-block;background:#e4e0ff;color:#4834D4;border-radius:20px;padding:5px 14px;font-size:14px;font-weight:700;margin-bottom:.5rem;}
+
+/* TRANSITION */
+.trans-wrap{text-align:center;padding:3.5rem 1.5rem 2rem;}
+.trans-score{font-size:72px;font-weight:800;color:#6C5CE7;margin:.5rem 0;}
+.next-btn{width:100%;padding:20px;background:linear-gradient(135deg,#6C5CE7,#4834D4);color:#fff;border:none;border-radius:16px;font-size:20px;font-weight:800;cursor:pointer;}
+
+/* COMPLETE */
+.complete-wrap{text-align:center;padding:2.5rem 1.5rem 2rem;}
+.final-score{font-size:76px;font-weight:800;background:linear-gradient(135deg,#6C5CE7,#00B894);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:.5rem 0;}
+.rating-badge{display:inline-block;padding:10px 24px;border-radius:22px;font-size:18px;font-weight:800;margin-bottom:.6rem;}
+.r-ex{background:#d4f5e9;color:#1a7a4a;}
+.r-gr{background:#e4e0ff;color:#4834D4;}
+.r-go{background:#fff4e0;color:#a05c00;}
+.r-ok{background:#ffe8e8;color:#c0392b;}
+.perf-msg{font-size:17px;color:#444;margin-bottom:1.5rem;line-height:1.7;font-weight:500;}
+.breakdown-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:2px solid #e4e0ff;}
+.bd-name{font-size:17px;color:#1a1a2e;font-weight:600;}
+.bd-detail{font-size:13px;color:#666;}
+.bd-score{font-size:18px;font-weight:800;color:#6C5CE7;}
+.hist-wrap{text-align:left;margin-top:1.25rem;}
+.hist-title{font-size:16px;font-weight:700;color:#444;margin-bottom:10px;}
+.hist-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.hist-lbl{font-size:13px;color:#555;width:36px;text-align:right;font-weight:600;}
+.hist-bg{flex:1;height:12px;background:#e4e0ff;border-radius:6px;overflow:hidden;}
+.hist-fill{height:100%;background:linear-gradient(90deg,#6C5CE7,#00B894);border-radius:6px;}
+.hist-val{font-size:13px;color:#444;width:30px;font-weight:600;}
+.group-code-pill{display:inline-block;background:#e4e0ff;color:#4834D4;border-radius:22px;padding:7px 18px;font-size:16px;font-weight:800;margin:.5rem 0;letter-spacing:2px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- SETUP SCREEN -->
+<div id="setupScreen" class="screen active">
+  <div class="setup-wrap">
+    <div class="brain-icon">🧠</div>
+    <div class="setup-title">Welcome to Brain Blast!</div>
+    <div class="setup-sub">Enter your name to get started. Add a group code if you want to compete with friends!</div>
+    <input class="name-input" id="setupName" placeholder="Your name (e.g. Sarah)" maxlength="20"/>
+    <input class="group-input" id="setupGroup" placeholder="Group code (optional)" maxlength="20"/>
+    <div class="group-hint">Playing alone? Just leave the group code blank. To compete with friends, share a group code so you all appear on the same leaderboard!</div>
+    <button class="start-btn" onclick="saveSetup()">Let's Go! →</button>
+  </div>
+</div>
+
+<!-- HOME SCREEN -->
+<div id="homeScreen" class="screen">
+  <div class="home-wrap">
+    <div class="home-header">
+      <div>
+        <div class="home-greeting" id="homeGreeting">Hi! 👋</div>
+        <div class="home-sub-text" id="homeGroupCode">Group: —</div>
+      </div>
+      <div class="avatar" id="homeAvatar" onclick="showSetup()">?</div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num" id="statStreak">0</div><div class="stat-lbl">🔥 Streak</div></div>
+      <div class="stat-card"><div class="stat-num" id="statSessions">0</div><div class="stat-lbl">📅 Sessions</div></div>
+      <div class="stat-card"><div class="stat-num" id="statBest">0</div><div class="stat-lbl">⭐ Best</div></div>
+    </div>
+    <button class="session-btn" onclick="startSession()">▶ Start Full Session (All 14)</button>
+
+    <!-- PRACTICE GRID -->
+    <div class="practice-section">
+      <div class="practice-title">Or tap any exercise to practice it solo</div>
+      <div class="domain-filter" id="domainFilter">
+        <button class="domain-chip all active" onclick="filterDomain('all',this)">⭐ All</button>
+        <button class="domain-chip memory" onclick="filterDomain('memory',this)">🧠 Memory</button>
+        <button class="domain-chip attention" onclick="filterDomain('attention',this)">👁️ Attention</button>
+        <button class="domain-chip executive" onclick="filterDomain('executive',this)">🎯 Executive</button>
+        <button class="domain-chip reaction" onclick="filterDomain('reaction',this)">⚡ Reaction</button>
+        <button class="domain-chip language" onclick="filterDomain('language',this)">💬 Language</button>
+      </div>
+      <div class="practice-grid" id="practiceGrid"></div>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div class="lb-section" style="margin-top:1rem">
+      <div class="lb-title">🏆 Today's Rankings <span class="lb-refresh" onclick="loadLeaderboard()">↻ Refresh</span></div>
+      <div class="lb-card" id="todayLB"><div class="lb-loading">Loading…</div></div>
+    </div>
+    <div class="lb-section">
+      <div class="lb-title">All-Time Best</div>
+      <div class="lb-card" id="allTimeLB"><div class="lb-loading">Loading…</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- EXERCISE SCREEN -->
+<div id="exerciseScreen" class="screen">
+  <div class="sess-header">
+    <div class="sess-top">
+      <div style="display:flex;align-items:center;gap:8px"><button onclick="confirmHome()" style="background:none;border:none;font-size:20px;cursor:pointer;padding:2px">🏠</button><div class="sess-ex-name" id="exName">—</div></div>
+      <div class="sess-timers">
+        <button onclick="togglePause()" id="pauseBtn" style="background:#f0eeff;border:2px solid #c5bfff;border-radius:20px;padding:8px 14px;font-size:15px;font-weight:700;color:#4834D4;cursor:pointer">⏸ Pause</button>
+        <div class="timer-pill ex-t" id="exTimer">2:00</div>
+        <div class="timer-pill total-t" id="totalTimer">30:00</div>
+      </div>
+    </div>
+    <div class="prog-bars" id="progBars"></div>
+  </div>
+  <div class="ex-body" id="exBody"></div>
+  <!-- PAUSE OVERLAY -->
+  <div id="pauseOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;align-items:center;justify-content:center;padding:1.5rem">
+    <div style="background:#fff;border-radius:24px;padding:2rem 1.5rem;width:100%;max-width:320px;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,.25)">
+      <div style="font-size:52px;margin-bottom:.5rem">⏸</div>
+      <div style="font-size:22px;font-weight:800;color:#1a1a2e;margin-bottom:.4rem">Game Paused</div>
+      <div style="font-size:15px;color:#666;margin-bottom:1.5rem">Take your time — your progress is saved!</div>
+      <button onclick="togglePause()" style="width:100%;padding:18px;background:linear-gradient(135deg,#6C5CE7,#4834D4);color:#fff;border:none;border-radius:16px;font-size:18px;font-weight:800;cursor:pointer;margin-bottom:10px">▶ Resume</button>
+      <button onclick="confirmHome()" style="width:100%;padding:14px;background:none;border:2px solid #e4e0ff;border-radius:14px;font-size:15px;color:#888;cursor:pointer">🏠 Quit to Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- TRANSITION SCREEN -->
+<div id="transScreen" class="screen">
+  <div class="trans-wrap">
+    <div style="font-size:52px" id="transIcon">⭐</div>
+    <div style="font-size:22px;font-weight:700;color:#1a1a2e;margin-top:.5rem" id="transTitle">Done!</div>
+    <div style="font-size:14px;color:#aaa;margin:.25rem 0" id="transSub">—</div>
+    <div class="trans-score" id="transScore">0</div>
+    <div style="font-size:13px;color:#aaa;margin-bottom:1.5rem">points this exercise</div>
+    <div style="font-size:14px;color:#888;margin-bottom:.75rem" id="transNext">—</div>
+    <button class="next-btn" id="transBtn" onclick="proceedNext()">Next Exercise →</button>
+    <button onclick="confirmHome()" style="width:100%;margin-top:10px;padding:14px;background:none;border:1.5px solid #e0deff;border-radius:14px;font-size:15px;color:#888;cursor:pointer">🏠 Back to Home</button>
+  </div>
+</div>
+
+<!-- COMPLETE SCREEN -->
+<div id="completeScreen" class="screen">
+  <div class="complete-wrap">
+    <div style="font-size:52px">🎉</div>
+    <div style="font-size:22px;font-weight:700;color:#1a1a2e;margin-top:.5rem">Session Complete!</div>
+    <div class="final-score" id="finalScore">0</div>
+    <div class="rating-badge" id="ratingBadge">—</div>
+    <div class="perf-msg" id="perfMsg">—</div>
+    <div id="breakdown"></div>
+    <div class="hist-wrap">
+      <div class="hist-title">Your score history</div>
+      <div id="historyBars"></div>
+    </div>
+    <div style="margin-top:1.25rem;">
+      <div class="lb-title">Today's Group Leaderboard</div>
+      <div class="lb-card" id="completeLB"><div class="lb-loading">Loading…</div></div>
+    </div>
+    <br>
+    <button class="start-btn" onclick="goHome()">← Back to Home</button>
+  </div>
+</div>
+
+</div><!-- #app -->
+<script>
+// ═══════════════════════════════════════════
+// CONSTANTS & STATE
+// ═══════════════════════════════════════════
+const ALL_EX=['Spot the Difference','Matching Tiles','Word Association','Reaction Tap','Number Recall','Corsi Block','Stroop Test','Pattern Memory','Word Chain','Schulte Table','Odd One Out','Math Challenge','Remember the Sequence','Number Sequence'];
+const EX_DUR=2*60;
+
+let myName='',myGroup='',myId='';
+let sessEx=[],curEx=0,sessScore=0,exScores=[];
+let exTimer=EX_DUR,totalSecs=30*60;
+let exInt=null,totalInt=null;
+let exData={},roundScore=0,rounds=0;
+let sessionUsedOdds=new Set(),sessionUsedOddTopics=[];
+let sessionUsedWA=new Set(),sessionUsedWATopics=[];
+let currentTab='lb';
+
+const shuffle=a=>[...a].sort(()=>Math.random()-.5);
+const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const today=()=>new Date().toDateString();
+const initials=n=>n.trim().split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+const avatarColors=['#7F77DD','#1D9E75','#E24B4A','#BA7517','#378ADD','#639922'];
+const avatarColor=n=>{let h=0;for(let c of n)h=(h*31+c.charCodeAt(0))%avatarColors.length;return avatarColors[h];}
+
+// ═══════════════════════════════════════════
+// SETUP & IDENTITY
+// ═══════════════════════════════════════════
+function saveSetup(){
+  const name=document.getElementById('setupName').value.trim();
+  const group=document.getElementById('setupGroup').value.trim().toUpperCase().replace(/\s+/g,'');
+  if(!name){alert('Please enter your name!');return;}
+  myName=name;myGroup=group||'SOLO';
+  myId=`${myGroup}_${name.toLowerCase().replace(/\s+/g,'_')}`;
+  localStorage.setItem('bp_name',name);
+  localStorage.setItem('bp_group',group);
+  localStorage.setItem('bp_id',myId);
+  initHome();
+  showScreen('homeScreen');
+}
+
+function showSetup(){
+  document.getElementById('setupName').value=myName;
+  document.getElementById('setupGroup').value=myGroup;
+  showScreen('setupScreen');
+}
+
+function initHome(){
+  document.getElementById('homeGreeting').textContent=`Hi ${myName}! 👋`;
+  document.getElementById('homeGroupCode').textContent=`Group: ${myGroup}`;
+  const av=document.getElementById('homeAvatar');
+  av.textContent=initials(myName);av.style.background=`linear-gradient(135deg,${avatarColor(myName)},#1D9E75)`;
+  loadLocalStats();
+  buildPracticeGrid();
+  loadLeaderboard();
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ═══════════════════════════════════════════
+// LOCAL STATS
+// ═══════════════════════════════════════════
+function localKey(){return `bp_stats_${myId}`;}
+function loadLocalStats(){
+  try{
+    const d=JSON.parse(localStorage.getItem(localKey())||'{}');
+    document.getElementById('statStreak').textContent=d.streak||0;
+    document.getElementById('statSessions').textContent=d.sessions||0;
+    document.getElementById('statBest').textContent=d.best||0;
+  }catch(e){}
+}
+function saveLocalStats(score){
+  try{
+    const d=JSON.parse(localStorage.getItem(localKey())||'{}');
+    const yest=new Date(Date.now()-86400000).toDateString();
+    const streak=d.lastDay===yest?(d.streak||0)+1:d.lastDay===today()?(d.streak||1):1;
+    const hist=[...(d.history||[]),{date:today(),score}].slice(-7);
+    const stats={streak,sessions:(d.sessions||0)+1,best:Math.max(d.best||0,score),lastDay:today(),history:hist};
+    localStorage.setItem(localKey(),JSON.stringify(stats));
+    return stats;
+  }catch(e){return{};}
+}
+function getLocalHist(){
+  try{return(JSON.parse(localStorage.getItem(localKey())||'{}')).history||[];}catch(e){return[];}
+}
+
+// ═══════════════════════════════════════════
+// CLOUD LEADERBOARD via Firebase Realtime Database (free, no auth needed)
+// ═══════════════════════════════════════════
+const FB_URL='https://brainpower-scores-default-rtdb.firebaseio.com';
+
+async function postScore(score){
+  try{
+    const stats=JSON.parse(localStorage.getItem(localKey())||'{}');
+    const entry={name:myName,group:myGroup,score,date:today(),streak:stats.streak||1,best:Math.max(stats.best||0,score),ts:Date.now()};
+    // Write to Firebase: /groups/{group}/{playerId}.json
+    const safeGroup=myGroup.replace(/[^a-zA-Z0-9]/g,'_');
+    const safeId=myId.replace(/[^a-zA-Z0-9]/g,'_');
+    await fetch(`${FB_URL}/groups/${safeGroup}/${safeId}.json`,{
+      method:'PUT',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(entry)
+    });
+  }catch(e){/* score post failed silently */}
+}
+
+async function fetchAllScores(){
+  try{
+    const safeGroup=myGroup.replace(/[^a-zA-Z0-9]/g,'_');
+    const res=await fetch(`${FB_URL}/groups/${safeGroup}.json`);
+    if(!res.ok) return [];
+    const data=await res.json();
+    if(!data) return [];
+    return Object.values(data).filter(e=>e&&e.name);
+  }catch(e){return [];}
+}
+
+async function loadLeaderboard(){
+  renderLBLoading('todayLB');
+  renderLBLoading('allTimeLB');
+  const entries=await fetchAllScores();
+  if(entries.length===0){
+    document.getElementById('todayLB').innerHTML='<div class="lb-empty">No scores yet — play a session to appear here! 🚀</div>';
+    document.getElementById('allTimeLB').innerHTML='<div class="lb-empty">No scores yet in this group!</div>';
+    return;
+  }
+  renderTodayLB(entries,'todayLB');
+  renderAllTimeLB(entries,'allTimeLB');
+}
+
+async function loadCompleteLB(){
+  renderLBLoading('completeLB');
+  const entries=await fetchAllScores();
+  if(entries.length===0){
+    document.getElementById('completeLB').innerHTML='<div class="lb-empty">No other scores yet!</div>';
+    return;
+  }
+  renderTodayLB(entries,'completeLB');
+}
+
+function renderLBLoading(elId){
+  const el=document.getElementById(elId);
+  if(el)el.innerHTML=`<div class="lb-loading">⏳ Loading…</div>`;
+}
+
+function renderTodayLB(entries,elId){
+  const el=document.getElementById(elId);if(!el)return;
+  const todayEntries=entries.filter(e=>e.date===today()).sort((a,b)=>b.score-a.score);
+  if(todayEntries.length===0){el.innerHTML=`<div class="lb-empty">No scores yet today!<br>Be the first to play 🚀</div>`;return;}
+  const medals=['🥇','🥈','🥉'];
+  el.innerHTML=todayEntries.map((e,i)=>{
+    const isMe=e.name===myName;
+    const av=initials(e.name);
+    const col=avatarColor(e.name);
+    return`<div class="lb-row${isMe?' me':''}">
+      <div class="lb-rank">${medals[i]||`${i+1}`}</div>
+      <div class="lb-avatar" style="background:linear-gradient(135deg,${col},#1D9E75)">${av}</div>
+      <div class="lb-info">
+        <div class="lb-name">${e.name}${isMe?' (you)':''}</div>
+        <div class="lb-detail">🔥 ${e.streak||1} day streak</div>
+      </div>
+      <div class="lb-score">${e.score}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderAllTimeLB(entries,elId){
+  const el=document.getElementById(elId);if(!el)return;
+  if(entries.length===0){el.innerHTML=`<div class="lb-empty">No scores yet in this group!</div>`;return;}
+  const best={};
+  for(const e of entries){
+    if(!best[e.name]||e.best>best[e.name].best)best[e.name]={name:e.name,best:e.best||e.score,streak:e.streak||1};
+  }
+  const sorted=Object.values(best).sort((a,b)=>b.best-a.best);
+  const medals=['🥇','🥈','🥉'];
+  el.innerHTML=sorted.map((e,i)=>{
+    const isMe=e.name===myName;
+    const av=initials(e.name);const col=avatarColor(e.name);
+    return`<div class="lb-row${isMe?' me':''}">
+      <div class="lb-rank">${medals[i]||`${i+1}`}</div>
+      <div class="lb-avatar" style="background:linear-gradient(135deg,${col},#1D9E75)">${av}</div>
+      <div class="lb-info">
+        <div class="lb-name">${e.name}${isMe?' (you)':''}</div>
+        <div class="lb-detail">Best score</div>
+      </div>
+      <div class="lb-score">${e.best}</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════
+function switchTab(tab){currentTab=tab;}
+
+// ═══════════════════════════════════════════
+// SESSION
+// ═══════════════════════════════════════════
+function startSession(){
+  sessEx=[...ALL_EX];curEx=0;sessScore=0;exScores=[];totalSecs=28*60;
+  sessionUsedOdds=new Set();sessionUsedOddTopics=[];
+  sessionUsedWA=new Set();sessionUsedWATopics=[];
+  exData._oddPointer=rand(0,ODDS.length-1);
+  isPaused=false;
+  const overlay=document.getElementById('pauseOverlay');if(overlay)overlay.style.display='none';
+  const pauseBtn=document.getElementById('pauseBtn');if(pauseBtn)pauseBtn.textContent='⏸ Pause';
+  showScreen('exerciseScreen');
+  document.getElementById('progBars').innerHTML=sessEx.map((_,i)=>`<div class="prog-seg" id="seg${i}"><div class="prog-seg-fill" id="sf${i}" style="width:0%"></div></div>`).join('');
+  clearInterval(totalInt);
+  totalInt=setInterval(()=>{
+    totalSecs--;
+    if(totalSecs<=0){clearInterval(totalInt);endSession();return;}
+    const m=Math.floor(totalSecs/60),s=totalSecs%60;
+    document.getElementById('totalTimer').textContent=`${m}:${s.toString().padStart(2,'0')}`;
+  },1000);
+  loadEx();
+}
+
+function loadEx(){
+  if(curEx>=sessEx.length){endSession();return;}
+  document.getElementById('exName').textContent=`${curEx+1}/${sessEx.length} · ${sessEx[curEx]}`;
+  if(curEx>0){const ps=document.getElementById(`seg${curEx-1}`);if(ps)ps.classList.add('done');}
+  roundScore=0;rounds=0;exData={};
+  document.getElementById('exBody').innerHTML='';
+  exTimer=EX_DUR;clearInterval(exInt);updateExT();
+  exInt=setInterval(()=>{
+    exTimer--;updateExT();
+    const sf=document.getElementById(`sf${curEx}`);if(sf)sf.style.width=(((EX_DUR-exTimer)/EX_DUR)*100)+'%';
+    if(exTimer<=0){clearInterval(exInt);finishEx();}
+  },1000);
+  ({
+    'Math Challenge':buildMath,'Number Recall':buildNumRecall,'Reaction Tap':buildReactionTap,
+    'Schulte Table':buildSchulte,'Matching Tiles':buildMatching,'Corsi Block':buildCorsiBlock,
+    'Stroop Test':buildStroop,'Pattern Memory':buildPattern,'Word Chain':buildWordChain,'Odd One Out':buildOddOne,
+    'Word Association':buildWordAssoc,'Spot the Difference':buildSpotDiff,'Remember the Sequence':buildRememberSeq,
+    'Number Sequence':buildNumberSequence
+  })[sessEx[curEx]](document.getElementById('exBody'));
+
+  // Add cognitive domain footer
+  const exName=sessEx[curEx];
+  const domains=EX_DOMAINS[exName]||[];
+  if(domains.length>0){
+    const seen=new Set();
+    const unique=domains.filter(d=>{if(seen.has(d.cls))return false;seen.add(d.cls);return true;});
+    const footer=document.createElement('div');
+    footer.className='ex-domain-footer';
+    footer.innerHTML=`<div class="ex-domain-footer-title">🧠 This game trains</div>
+      <div class="ex-domain-tags">
+        ${unique.map(d=>`<span class="ex-domain-tag ${d.cls}">${d.label}</span>`).join('')}
+      </div>`;
+    document.getElementById('exBody').appendChild(footer);
+  }
+}
+
+function updateExT(){
+  const el=document.getElementById('exTimer');
+  const m=Math.floor(exTimer/60),s=exTimer%60;
+  el.textContent=`${m}:${s.toString().padStart(2,'0')}`;
+  el.className='timer-pill ex-t'+(exTimer<=30?' danger':exTimer<=60?' warn':'');
+}
+
+function finishEx(){
+  clearInterval(exInt);
+  exScores.push({name:sessEx[curEx],score:roundScore,rounds});
+  sessScore+=roundScore;
+  const icons={'Math Challenge':'🔢','Number Recall':'🔢','Reaction Tap':'⚡','Schulte Table':'🎯','Matching Tiles':'🃏','Corsi Block':'🟦','Stroop Test':'🌈','Pattern Memory':'🧩','Word Chain':'🔗','Odd One Out':'🤔'};
+  document.getElementById('transIcon').textContent=icons[sessEx[curEx]]||'⭐';
+  document.getElementById('transTitle').textContent=sessEx[curEx]+' complete!';
+  document.getElementById('transSub').textContent=`${rounds} round${rounds!==1?'s':''} in 2 minutes`;
+  document.getElementById('transScore').textContent=roundScore;
+  curEx++;
+  if(curEx>=sessEx.length){document.getElementById('transNext').textContent='All done!';document.getElementById('transBtn').textContent='See Results →';}
+  else{document.getElementById('transNext').textContent=`Next: ${sessEx[curEx]}`;document.getElementById('transBtn').textContent='Next Exercise →';}
+  showScreen('transScreen');
+}
+
+function proceedNext(){if(curEx>=sessEx.length){endSession();return;}showScreen('exerciseScreen');loadEx();}
+
+function addScore(pts){roundScore+=pts;rounds++;const t=document.getElementById('sTicker');if(t)t.innerHTML=`Round score: <b>${roundScore}</b> · Rounds: <b>${rounds}</b>`;}
+function ticker(){return`<div class="score-ticker" id="sTicker">Round score: <b>0</b> · Rounds: <b>0</b></div>`;}
+
+// ═══════════════════════════════════════════
+// END SESSION
+// ═══════════════════════════════════════════
+async function endSession(){
+  clearInterval(exInt);clearInterval(totalInt);
+  if(curEx<sessEx.length&&rounds>0){exScores.push({name:sessEx[curEx],score:roundScore,rounds});sessScore+=roundScore;curEx++;}
+  const maxP=exScores.reduce((a,e)=>a+e.rounds*10,0)||1;
+  const pct=Math.round((sessScore/maxP)*100);
+  const hist=getLocalHist();const prevBest=hist.length>0?Math.max(...hist.map(h=>h.score)):0;
+  let rating,rClass,msg;
+  if(pct>=80){rating='🌟 Excellent!';rClass='r-ex';}
+  else if(pct>=60){rating='👍 Great job!';rClass='r-gr';}
+  else if(pct>=40){rating='🙂 Good effort';rClass='r-go';}
+  else{rating='💪 Keep going!';rClass='r-ok';}
+  if(hist.length===0)msg='First session done! Great start. Come back tomorrow to build your streak.';
+  else if(sessScore>prevBest)msg=`🎉 New personal best! You beat your record of ${prevBest} by ${sessScore-prevBest} points!`;
+  else if(sessScore>=prevBest*0.9)msg=`Almost your best! ${sessScore} vs your record of ${prevBest}. Keep it up!`;
+  else msg=`You scored ${sessScore} today. Your best is ${prevBest}. Daily practice is key!`;
+
+  saveLocalStats(sessScore);
+  postScore(sessScore).catch(()=>{}); // fire and forget — never block game flow
+  loadLocalStats();
+
+  document.getElementById('finalScore').textContent=sessScore;
+  document.getElementById('ratingBadge').textContent=rating;document.getElementById('ratingBadge').className='rating-badge '+rClass;
+  document.getElementById('perfMsg').textContent=msg;
+  document.getElementById('breakdown').innerHTML=`
+    <div style="font-size:15px;font-weight:700;color:#444;margin:1rem 0 .5rem;text-align:left">📋 Exercise Breakdown</div>
+    ${exScores.map(e=>`<div class="breakdown-item">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:22px">${EX_ICONS[e.name]||'🎯'}</span>
+        <div><div class="bd-name">${e.name}</div><div class="bd-detail">${e.rounds} round${e.rounds!==1?'s':''}</div></div>
+      </div>
+      <div class="bd-score">+${e.score}</div>
+    </div>`).join('')}`;
+  const newHist=getLocalHist();const hb=document.getElementById('historyBars');
+  if(newHist.length>1){
+    const mx=Math.max(...newHist.map(h=>h.score),1);
+    // Find best and average for comparison
+    const scores=newHist.map(h=>h.score);
+    const avg=Math.round(scores.reduce((a,b)=>a+b,0)/scores.length);
+    const best=Math.max(...scores);
+    const prev=newHist.length>=2?newHist[newHist.length-2].score:null;
+    const diff=prev!==null?sessScore-prev:null;
+    const diffStr=diff!==null?(diff>=0?`▲ +${diff} vs last session`:`▼ ${diff} vs last session`):'';
+    const diffColor=diff>=0?'#1a7a4a':'#c0392b';
+    hb.innerHTML=`
+      <div style="display:flex;gap:10px;margin-bottom:1rem">
+        <div style="flex:1;background:#f0eeff;border-radius:14px;padding:12px;text-align:center">
+          <div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:1px">Your Best</div>
+          <div style="font-size:26px;font-weight:800;color:#6C5CE7">${best}</div>
+        </div>
+        <div style="flex:1;background:#f0eeff;border-radius:14px;padding:12px;text-align:center">
+          <div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:1px">Average</div>
+          <div style="font-size:26px;font-weight:800;color:#6C5CE7">${avg}</div>
+        </div>
+        ${diff!==null?`<div style="flex:1;background:${diff>=0?'#d4f5e9':'#ffe8e8'};border-radius:14px;padding:12px;text-align:center">
+          <div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:1px">vs Last</div>
+          <div style="font-size:22px;font-weight:800;color:${diffColor}">${diff>=0?'+':''}${diff}</div>
+        </div>`:''}
+      </div>
+      <div style="font-size:15px;font-weight:700;color:#444;margin-bottom:.5rem">📈 Score History</div>
+      ${newHist.map(h=>{const d=new Date(h.date);const isToday=h.score===sessScore&&newHist.indexOf(h)===newHist.length-1;return`<div class="hist-row"><div class="hist-lbl" style="font-size:12px">${(d.getMonth()+1)}/${d.getDate()}</div><div class="hist-bg"><div class="hist-fill" style="width:${Math.round((h.score/mx)*100)}%;background:${isToday?'linear-gradient(90deg,#6C5CE7,#00B894)':'linear-gradient(90deg,#b3acf0,#a8d8c8)'}"></div></div><div class="hist-val" style="font-weight:${isToday?'800':'600'};color:${isToday?'#6C5CE7':'#666'}">${h.score}</div></div>`;}).join('')}`;
+  }else{hb.innerHTML='<div style="font-size:15px;color:#666;text-align:center;padding:1rem">Complete more sessions to see your progress! 📈</div>';}
+  showScreen('completeScreen');
+  loadCompleteLB();
+}
+
+function goHome(){
+  clearInterval(exInt);clearInterval(totalInt);
+  isPaused=false;
+  const overlay=document.getElementById('pauseOverlay');if(overlay)overlay.style.display='none';
+  showScreen('homeScreen');
+  loadLocalStats();
+  loadLeaderboard();
+}
+let isPaused=false;
+function togglePause(){
+  isPaused=!isPaused;
+  const overlay=document.getElementById('pauseOverlay');
+  const btn=document.getElementById('pauseBtn');
+  if(isPaused){
+    overlay.style.display='flex';
+    if(btn)btn.textContent='▶ Resume';
+    clearInterval(exInt);clearInterval(totalInt);
+  } else {
+    overlay.style.display='none';
+    if(btn)btn.textContent='⏸ Pause';
+    // Restart exercise timer only if still in an active exercise
+    if(exTimer>0){
+      exInt=setInterval(()=>{
+        exTimer--;updateExT();
+        const sf=document.getElementById(`sf${curEx}`);if(sf)sf.style.width=(((EX_DUR-exTimer)/EX_DUR)*100)+'%';
+        if(exTimer<=0){clearInterval(exInt);finishEx();}
+      },1000);
+    }
+    // Restart total session timer
+    totalInt=setInterval(()=>{
+      totalSecs--;
+      if(totalSecs<=0){clearInterval(totalInt);endSession();return;}
+      const m=Math.floor(totalSecs/60),s=totalSecs%60;
+      const tt=document.getElementById('totalTimer');if(tt)tt.textContent=`${m}:${s.toString().padStart(2,'0')}`;
+    },1000);
+  }
+}
+function confirmHome(){
+  const ex=document.getElementById('homeModal');if(ex)ex.remove();
+  const m=document.createElement('div');
+  m.id='homeModal';
+  m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;display:flex;align-items:center;justify-content:center;padding:1.5rem';
+  const box=document.createElement('div');
+  box.style.cssText='background:#fff;border-radius:20px;padding:1.75rem 1.5rem;width:100%;max-width:320px;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,.2)';
+  box.innerHTML='<div style="font-size:36px;margin-bottom:.5rem">🏠</div>'
+    +'<div style="font-size:17px;font-weight:700;color:#1a1a2e;margin-bottom:.4rem">Go back to Home?</div>'
+    +'<div style="font-size:13px;color:#aaa;margin-bottom:1.25rem">Your progress will be lost.</div>';
+  const btnYes=document.createElement('button');
+  btnYes.textContent='Yes, go Home';
+  btnYes.style.cssText='width:100%;padding:14px;background:linear-gradient(135deg,#7F77DD,#534AB7);color:#fff;border:none;border-radius:13px;font-size:16px;font-weight:700;cursor:pointer;margin-bottom:10px;display:block';
+  btnYes.onclick=function(){m.remove();goHome();};
+  const btnNo=document.createElement('button');
+  btnNo.textContent='Keep Playing';
+  btnNo.style.cssText='width:100%;padding:13px;background:none;border:1.5px solid #e0deff;border-radius:13px;font-size:15px;color:#888;cursor:pointer;display:block';
+  btnNo.onclick=function(){m.remove();};
+  box.appendChild(btnYes);
+  box.appendChild(btnNo);
+  m.appendChild(box);
+  document.body.appendChild(m);
+}
+
+// ═══════════════════════════════════════════
+// PRACTICE MODE
+// ═══════════════════════════════════════════
+const EX_ICONS={'Math Challenge':'🔢','Number Recall':'🔢','Reaction Tap':'⚡','Schulte Table':'🎯','Matching Tiles':'🃏','Corsi Block':'🟦','Stroop Test':'🌈','Pattern Memory':'🧩','Word Chain':'🔗','Odd One Out':'🤔','Word Association':'💬','Spot the Difference':'🔍','Remember the Sequence':'🧠','Number Sequence':'🔢'};
+// ═══════════════════════════════════════════
+// COGNITIVE DOMAINS
+// ═══════════════════════════════════════════
+const EX_DOMAINS={
+  'Math Challenge':        [{cls:'executive',label:'Executive Function'},{cls:'memory',label:'Working Memory'},{cls:'reaction',label:'Processing Speed'}],
+  'Number Recall':         [{cls:'memory',label:'Working Memory'},{cls:'attention',label:'Attention'}],
+  'Reaction Tap':          [{cls:'reaction',label:'Reaction Time'},{cls:'executive',label:'Impulse Control'},{cls:'attention',label:'Attention'}],
+  'Schulte Table':         [{cls:'attention',label:'Attention'},{cls:'reaction',label:'Processing Speed'},{cls:'executive',label:'Visual Scanning'}],
+  'Matching Tiles':        [{cls:'memory',label:'Visual Memory'},{cls:'attention',label:'Attention'}],
+  'Corsi Block':           [{cls:'memory',label:'Visuospatial Memory'},{cls:'memory',label:'Working Memory'},{cls:'attention',label:'Attention'}],
+  'Stroop Test':           [{cls:'executive',label:'Executive Function'},{cls:'executive',label:'Impulse Control'},{cls:'attention',label:'Attention'}],
+  'Pattern Memory':        [{cls:'memory',label:'Visual Memory'},{cls:'memory',label:'Working Memory'}],
+  'Word Chain':           [{cls:'language',label:'Language'},{cls:'executive',label:'Executive Function'},{cls:'memory',label:'Working Memory'}],
+  'Odd One Out':           [{cls:'executive',label:'Reasoning'},{cls:'executive',label:'Executive Function'},{cls:'language',label:'Language'}],
+  'Word Association':      [{cls:'language',label:'Language'},{cls:'memory',label:'Long-term Memory'}],
+  'Spot the Difference':   [{cls:'attention',label:'Attention'},{cls:'attention',label:'Visual Processing'}],
+  'Remember the Sequence': [{cls:'memory',label:'Working Memory'},{cls:'memory',label:'Visuospatial Memory'}],
+  'Number Sequence':       [{cls:'memory',label:'Working Memory'},{cls:'attention',label:'Attention'},{cls:'reaction',label:'Processing Speed'}],
+};
+
+let activeDomainFilter='all';
+
+function filterDomain(domain, btn){
+  activeDomainFilter=domain;
+  document.querySelectorAll('.domain-chip').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  buildPracticeGrid();
+}
+
+function buildPracticeGrid(){
+  const grid=document.getElementById('practiceGrid');
+  const filtered=ALL_EX.filter(e=>{
+    if(activeDomainFilter==='all') return true;
+    return (EX_DOMAINS[e]||[]).some(d=>d.cls===activeDomainFilter);
+  });
+  if(filtered.length===0){
+    grid.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:2rem;color:#888;font-size:15px;font-weight:600">No games found for this filter.</div>`;
+    return;
+  }
+  grid.innerHTML=filtered.map(e=>{
+    const domains=EX_DOMAINS[e]||[];
+    // Deduplicate by class
+    const seen=new Set();
+    const uniqueDomains=domains.filter(d=>{if(seen.has(d.cls))return false;seen.add(d.cls);return true;});
+    return`<div class="practice-card" onclick="startPractice('${e}')">
+      <div class="practice-card-icon">${EX_ICONS[e]||'⭐'}</div>
+      <div class="practice-card-name">${e}</div>
+      <div class="practice-card-domains">
+        ${uniqueDomains.map(d=>`<span class="domain-tag ${d.cls}">${d.label}</span>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+function startPractice(name){
+  sessEx=[name];curEx=0;sessScore=0;exScores=[];totalSecs=EX_DUR;
+  sessionUsedOdds=new Set();sessionUsedOddTopics=[];
+  sessionUsedWA=new Set();sessionUsedWATopics=[];
+  exData._oddPointer=rand(0,ODDS.length-1);
+  showScreen('exerciseScreen');
+  document.getElementById('progBars').innerHTML=`<div class="prog-seg active" id="seg0"><div class="prog-seg-fill" id="sf0" style="width:0%"></div></div>`;
+  document.getElementById('totalTimer').textContent='';
+  clearInterval(totalInt);
+  loadEx();
+}
+
+// ═══════════════════════════════════════════
+// EXERCISES
+// ═══════════════════════════════════════════
+
+/* MATH */
+function buildMath(body){
+  function next(){
+    const ops=['+','-','×'];const op=ops[rand(0,2)];
+    let a,b,ans;
+    if(op==='+'){a=rand(10,99);b=rand(10,99);ans=a+b;}
+    else if(op==='-'){a=rand(20,99);b=rand(5,a);ans=a-b;}
+    else{a=rand(2,12);b=rand(2,12);ans=a*b;}
+    exData={ans};
+    body.innerHTML=`<p class="ex-prompt" style="margin-top:1rem">Solve as many as you can!</p>${ticker()}<div class="round-badge">Round ${rounds+1}</div><div class="ex-big">${a} ${op} ${b}</div><div id="mFb" class="feedback"></div><input class="answer-input" id="mIn" type="number" inputmode="numeric" placeholder="Tap here to answer" autofocus/><button class="submit-btn" onclick="chkMath()">Submit ✓</button>`;
+    const mIn=document.getElementById('mIn');
+    mIn.onkeydown=e=>{if(e.key==='Enter')chkMath();};
+    // Try multiple times to ensure keyboard pops up on mobile
+    [100,300,600].forEach(t=>setTimeout(()=>{const e=document.getElementById('mIn');if(e&&document.activeElement!==e)e.focus();},t));
+  }
+  window.chkMath=()=>{
+    const v=parseInt(document.getElementById('mIn').value),fb=document.getElementById('mFb');
+    if(v===exData.ans){fb.className='feedback correct';fb.textContent='✓ Correct! +10';addScore(10);setTimeout(next,500);}
+    else{fb.className='feedback wrong';fb.textContent=`Was ${exData.ans} — +0`;addScore(0);setTimeout(next,900);}
+  };
+  next();
+}
+
+/* NUMBER RECALL */
+function buildNumRecall(body){
+  let digitLen=5;   // starts at 5
+  let triesAtLevel=0; // tracks tries at current level
+  const maxTriesBeforeUp=2; // 2 tries at 5, 2 tries at 6, then 7 forever
+
+  function next(){
+    const nums=Array.from({length:digitLen},()=>rand(0,9));
+    exData.nums=nums.join('');
+    const levelLabel=digitLen===5?'Level 1 — 5 digits':digitLen===6?'Level 2 — 6 digits':'Level 3 — 7 digits';
+    const dots=Array.from({length:digitLen},()=>'?').join(' ');
+    body.innerHTML=`
+      <p class="ex-prompt" style="margin-top:1rem">Memorize the numbers!</p>
+      ${ticker()}
+      <div class="round-badge">${levelLabel} · Remember for 4 seconds</div>
+      <div class="ex-big" id="nDisp" style="font-size:40px;letter-spacing:8px;white-space:nowrap;overflow:hidden">${nums.join(' ')}</div>
+      <p style="text-align:center;color:#aaa;font-size:12px">Hiding in 4 seconds…</p>`;
+    setTimeout(()=>{
+      const d=document.getElementById('nDisp');if(!d)return;
+      d.textContent=dots;
+      body.innerHTML+=`<div id="nFb" class="feedback"></div>
+        <input class="answer-input" id="nIn" type="text" inputmode="numeric" placeholder="Type all ${digitLen} digits" maxlength="${digitLen}"/>
+        <button class="submit-btn" onclick="chkNum()">Submit</button>`;
+      setTimeout(()=>{const e=document.getElementById('nIn');if(e)e.focus();},100);
+      const inp=document.getElementById('nIn');
+      if(inp)inp.onkeydown=e=>{if(e.key==='Enter')chkNum();};
+    },4000);
+  }
+
+  window.chkNum=()=>{
+    const inp=document.getElementById('nIn');
+    const fb=document.getElementById('nFb');
+    if(!inp||!fb)return;
+    const v=inp.value.replace(/\s/g,'');
+    const correct=v===exData.nums;
+    const partial=v.split('').filter((c,i)=>c===exData.nums[i]).length;
+    const pts=correct?10:Math.round((partial/digitLen)*10);
+
+    fb.className=correct?'feedback correct':'feedback wrong';
+    fb.textContent=correct
+      ?`✓ Perfect! +10 🎉`
+      :`${partial}/${digitLen} correct — Answer was: ${exData.nums}. +${pts}`;
+    addScore(pts);
+
+    triesAtLevel++;
+
+    // Level up logic: after 2 tries at level 5→6, after 2 more tries 6→7, then stay at 7
+    if(digitLen<7 && triesAtLevel>=maxTriesBeforeUp){
+      digitLen++;
+      triesAtLevel=0;
+      fb.textContent+=(digitLen===6)?' 🆙 Level up — 6 digits next!':(digitLen===7)?' 🆙 Level up — 7 digits next!':'';
+    }
+
+    setTimeout(next,1400);
+  };
+  next();
+}
+
+
+/* REACTION TAP */
+const RT_COLORS=[
+  {name:'RED',hex:'#F02020'},{name:'BLUE',hex:'#1060FF'},
+  {name:'GREEN',hex:'#18A84A'},{name:'ORANGE',hex:'#FF6600'},
+  {name:'BLACK',hex:'#222222'}
+];
+const RT_SHAPES=['circle','square','triangle'];
+const RT_RULES=[
+  {desc:'Tap RED shapes',match:(c,s)=>c==='RED'},
+  {desc:'Tap BLUE shapes',match:(c,s)=>c==='BLUE'},
+  {desc:'Tap GREEN shapes',match:(c,s)=>c==='GREEN'},
+  {desc:'Tap ORANGE shapes',match:(c,s)=>c==='ORANGE'},
+  {desc:'Tap CIRCLES only',match:(c,s)=>s==='circle'},
+  {desc:'Tap SQUARES only',match:(c,s)=>s==='square'},
+  {desc:'Tap TRIANGLES only',match:(c,s)=>s==='triangle'},
+  {desc:'Tap RED circles',match:(c,s)=>c==='RED'&&s==='circle'},
+  {desc:'Tap BLUE squares',match:(c,s)=>c==='BLUE'&&s==='square'},
+  {desc:'Tap GREEN triangles',match:(c,s)=>c==='GREEN'&&s==='triangle'},
+];
+function buildReactionTap(body){
+  let rule=RT_RULES[rand(0,RT_RULES.length-1)];
+  let hits=0,misses=0,correctTaps=0,shapeId=0;
+  function showShape(){
+    shapeId++;
+    const myId=shapeId;
+    const isTarget=Math.random()<0.5;
+    const pool=[];
+    for(const c of RT_COLORS) for(const s of RT_SHAPES){
+      if(isTarget&&rule.match(c.name,s)) pool.push({c,s});
+      if(!isTarget&&!rule.match(c.name,s)) pool.push({c,s});
+    }
+    if(!pool.length){setTimeout(()=>{if(shapeId===myId)showShape();},50);return;}
+    const pick=pool[rand(0,pool.length-1)];
+    const color=pick.c,shape=pick.s;
+    const arena=document.getElementById('rtArena');
+    const verdict=document.getElementById('rtVerdict');
+    if(!arena||!verdict) return;
+    const tc=color.name==='ORANGE'?'#333':'#fff';
+    let sh;
+    if(shape==='circle'){
+      sh='<div style="width:140px;height:140px;border-radius:50%;background:'+color.hex+';display:flex;align-items:center;justify-content:center;box-shadow:0 4px 24px '+color.hex+'88"><span style="color:'+tc+';font-size:13px;font-weight:900;letter-spacing:2px">'+color.name+'</span></div>';
+    }else if(shape==='square'){
+      sh='<div style="width:140px;height:140px;border-radius:14px;background:'+color.hex+';display:flex;align-items:center;justify-content:center;box-shadow:0 4px 24px '+color.hex+'88"><span style="color:'+tc+';font-size:13px;font-weight:900;letter-spacing:2px">'+color.name+'</span></div>';
+    }else{
+      sh='<svg width="150" height="130" viewBox="0 0 150 130" xmlns="http://www.w3.org/2000/svg"><polygon points="75,5 145,125 5,125" fill="'+color.hex+'"/><text x="75" y="105" text-anchor="middle" fill="'+tc+'" font-size="13" font-weight="900" font-family="sans-serif" letter-spacing="2">'+color.name+'</text></svg>';
+    }
+    arena.innerHTML=sh;
+    verdict.textContent='';verdict.className='rt-verdict';
+    exData.rt={id:myId,isTarget};
+    setTimeout(()=>{
+      if(shapeId!==myId) return;
+      shapeId++; // prevent rtTap from firing on this shape now
+      if(isTarget){
+        misses++;
+        addScore(0); // counts as a round attempt
+        const el=document.getElementById('rtMisses');if(el)el.textContent=misses;
+        const v=document.getElementById('rtVerdict');if(v){v.textContent='⏱ Missed! +0';v.className='rt-verdict miss';}
+        setTimeout(showShape,1000);
+      }else{
+        setTimeout(showShape,100); // small pause between non-targets
+      }
+    },2500);
+  }
+  body.innerHTML=
+    '<p class="ex-prompt" style="margin-top:.5rem">Tap shapes that match the rule!</p>'
+    +ticker()
+    +'<div class="rt-rule-banner"><div class="rt-rule-label">⚡ Current Rule</div><div class="rt-rule-text" id="rtRuleText">'+rule.desc+'</div></div>'
+    +'<div class="rt-arena" id="rtArena" onclick="rtTap()" style="cursor:pointer;border-radius:20px;border:2px dashed #e0deff;background:#f8f7ff;min-height:180px"></div>'
+    +'<div class="rt-verdict" id="rtVerdict" style="min-height:32px"></div>'
+    +'<div class="rt-tally"><div class="rt-tally-item"><div class="rt-tally-num" id="rtHits">0</div><div class="rt-tally-lbl">✅ Hits</div></div>'
+    +'<div class="rt-tally-item"><div class="rt-tally-num" id="rtMisses">0</div><div class="rt-tally-lbl">❌ Missed</div></div></div>';
+  window.rtTap=function(){
+    const state=exData.rt;
+    if(!state||state.id!==shapeId) return;
+    const verdict=document.getElementById('rtVerdict');
+    if(state.isTarget){
+      shapeId++;
+      hits++;correctTaps++;
+      addScore(10);
+      const hEl=document.getElementById('rtHits');if(hEl)hEl.textContent=hits;
+      if(verdict){verdict.textContent='⚡ Hit! +10';verdict.className='rt-verdict hit';}
+      if(correctTaps%5===0){
+        const prev=rule;
+        rule=RT_RULES.filter(r=>r!==prev)[rand(0,RT_RULES.length-2)];
+        const rb=document.getElementById('rtRuleText');
+        if(rb){rb.style.opacity='0';setTimeout(()=>{rb.textContent=rule.desc;rb.style.transition='opacity .4s';rb.style.opacity='1';},100);}
+      }
+      setTimeout(showShape,400);
+    }else{
+      // wrong tap — count as miss, advance to next shape
+      shapeId++;
+      misses++;
+      addScore(0);
+      const el=document.getElementById('rtMisses');if(el)el.textContent=misses;
+      if(verdict){verdict.textContent='✗ Wrong! +0';verdict.className='rt-verdict wrong';}
+      setTimeout(showShape,900);
+    }
+  };
+  setTimeout(showShape,300);
+}
+/* SCHULTE */
+function buildSchulte(body){
+  function next(){
+    const n=5,tot=n*n,nums=shuffle(Array.from({length:tot},(_,i)=>i+1));
+    exData={next:1,tot,start:Date.now()};
+    body.innerHTML=`<p class="ex-prompt" style="margin-top:.25rem">Tap 1→${tot} in order!</p>${ticker()}<div class="schulte-next">Find: <span id="sN">1</span></div><div class="schulte-grid" style="grid-template-columns:repeat(${n},1fr)">${nums.map(n=>`<div class="schulte-cell" id="sc${n}" onclick="tapSch(this,${n})">${n}</div>`).join('')}</div><div id="sFb" style="text-align:center;font-size:12px;color:#aaa;margin-top:5px"></div>`;
+  }
+  window.tapSch=(el,num)=>{
+    if(num===exData.next){
+      el.classList.add('found');el.onclick=null;exData.next++;
+      if(exData.next>exData.tot){
+        const sec=((Date.now()-exData.start)/1000).toFixed(1);
+        const pts=sec<20?10:sec<35?7:5;
+        document.getElementById('sFb').textContent=`Done in ${sec}s! +${pts}`;
+        addScore(pts);setTimeout(next,800);
+      }else document.getElementById('sN').textContent=exData.next;
+    }else{el.classList.add('wrong-tap');setTimeout(()=>el.classList.remove('wrong-tap'),220);}
+  };
+  next();
+}
+
+/* MATCHING TILES */
+const EMOJIS=['🌟','🎵','🍎','🌊','🦋','🌙','🔥','🎯','🍀','🎪','🦊','🍄'];
+function buildMatching(body){
+  function next(){
+    const c=8,pairs=shuffle([...EMOJIS.slice(0,c),...EMOJIS.slice(0,c)]);
+    exData={fl:[],matched:0,pairs,lock:false,c,start:Date.now()};
+    body.innerHTML=`<p class="ex-prompt" style="margin-top:.5rem">Match all pairs!</p>${ticker()}<div class="round-badge">Round ${rounds+1} · <span id="mC">0</span>/${c} pairs</div><div class="tile-grid">${pairs.map((_,i)=>`<div class="tile tile-h" id="t${i}" onclick="flipT(${i})"><span>?</span></div>`).join('')}</div>`;
+  }
+  window.flipT=i=>{
+    if(exData.lock)return;
+    const el=document.getElementById(`t${i}`);
+    if(!el||!el.classList.contains('tile-h'))return;
+    el.className='tile tile-s';el.innerHTML=`<span>${exData.pairs[i]}</span>`;
+    exData.fl.push(i);
+    if(exData.fl.length===2){
+      exData.lock=true;const[a,b]=exData.fl;
+      if(exData.pairs[a]===exData.pairs[b]){
+        document.getElementById(`t${a}`).className='tile tile-m';document.getElementById(`t${b}`).className='tile tile-m';
+        exData.matched++;const mc=document.getElementById('mC');if(mc)mc.textContent=exData.matched;
+        exData.fl=[];exData.lock=false;
+        if(exData.matched===exData.c){const sec=((Date.now()-exData.start)/1000).toFixed(1);const pts=sec<30?10:sec<50?7:5;addScore(pts);setTimeout(next,600);}
+      }else{
+        setTimeout(()=>{
+          const ea=document.getElementById(`t${a}`),eb=document.getElementById(`t${b}`);
+          if(ea){ea.className='tile tile-h';ea.innerHTML='<span>?</span>';}
+          if(eb){eb.className='tile tile-h';eb.innerHTML='<span>?</span>';}
+          exData.fl=[];exData.lock=false;
+        },800);
+      }
+    }
+  };
+  next();
+}
+
+
+function buildCorsiBlock(body){
+  // 4x4 grid of blocks, sequence starts at 3, increases on success, max 9
+  let seqLen=3;
+  let consecutiveFails=0;
+  const MAX_FAILS=3;
+  const GRID_SIZE=16; // 4x4
+
+  function nextRound(){
+    // Generate random sequence of block positions (no repeats)
+    const positions=shuffle([...Array(GRID_SIZE).keys()]);
+    const sequence=positions.slice(0,seqLen);
+    exData={sequence,picked:[],phase:'watch'};
+
+    body.innerHTML=`
+      <p class="ex-prompt" style="margin-top:.5rem">Watch the blocks light up — then tap them in the same order!</p>
+      ${ticker()}
+      <div class="corsi-level">Level: ${seqLen} blocks${consecutiveFails>0?` · ⚠️ ${MAX_FAILS-consecutiveFails} chance${MAX_FAILS-consecutiveFails!==1?'s':''} left`:''}</div>
+      <div class="corsi-dots" id="corsiDots">
+        ${sequence.map((_,i)=>`<div class="corsi-dot ${i===0?'active':''}" id="cdot${i}"></div>`).join('')}
+      </div>
+      <div class="corsi-grid" id="corsiGrid">
+        ${Array(GRID_SIZE).fill(0).map((_,i)=>`<div class="corsi-block disabled" id="cb${i}"></div>`).join('')}
+      </div>
+      <div id="corsiFb" class="feedback"></div>
+      <p style="text-align:center;font-size:15px;color:#888;font-weight:600" id="corsiMsg">Watch carefully… 👀</p>`;
+
+    // Play the sequence
+    let step=0;
+    const SHOW_MS=1000;
+    const GAP_MS=800;
+
+    function playNext(){
+      if(step>=sequence.length){
+        setTimeout(()=>enableTap(),400);
+        return;
+      }
+      const blockEl=document.getElementById(`cb${sequence[step]}`);
+      if(!blockEl){return;}
+      blockEl.classList.add('lit');
+      setTimeout(()=>{
+        blockEl.classList.remove('lit');
+        step++;
+        setTimeout(playNext, GAP_MS);
+      }, SHOW_MS);
+    }
+
+    setTimeout(playNext, 800);
+  }
+
+  function enableTap(){
+    exData.phase='tap';
+    const msg=document.getElementById('corsiMsg');
+    if(msg) msg.textContent='Now tap them in order! 👆';
+    document.querySelectorAll('.corsi-block').forEach((el,i)=>{
+      el.classList.remove('disabled');
+      el.onclick=()=>corsiTap(i);
+    });
+  }
+
+  function showGameOver(){
+    body.innerHTML=`
+      <div style="text-align:center;padding:2rem 1rem;">
+        <div style="font-size:64px;margin-bottom:1rem">🧠</div>
+        <div style="font-size:22px;font-weight:900;color:#4834D4;margin-bottom:.75rem">Amazing effort!</div>
+        <div style="font-size:16px;color:#666;line-height:1.7;margin-bottom:1rem">
+          You reached <b>Level ${seqLen}</b> on Corsi Block!<br>
+          That's a great workout for your working memory. 💪
+        </div>
+        <div style="background:#f0eeff;border-radius:16px;padding:1rem;font-size:14px;color:#6C5CE7;font-weight:700">
+          The next game starts automatically…
+        </div>
+      </div>`;
+    setTimeout(()=>nextExercise(),3000);
+  }
+
+  window.corsiTap=(idx)=>{
+    if(exData.phase!=='tap') return;
+    const {sequence,picked}=exData;
+    const step=picked.length;
+    const expected=sequence[step];
+    const blockEl=document.getElementById(`cb${idx}`);
+
+    if(idx===expected){
+      // Correct!
+      blockEl.classList.add('correct');
+      blockEl.onclick=null;
+      picked.push(idx);
+
+      // Update dots
+      const dot=document.getElementById(`cdot${step}`);
+      if(dot){dot.classList.remove('active');dot.classList.add('filled');}
+      if(step+1<sequence.length){
+        const nextDot=document.getElementById(`cdot${step+1}`);
+        if(nextDot) nextDot.classList.add('active');
+      }
+
+      if(picked.length===sequence.length){
+        // All correct!
+        exData.phase='done';
+        consecutiveFails=0; // reset fail counter on success
+        const pts=sequence.length*8;
+        const fb=document.getElementById('corsiFb');
+        fb.className='feedback correct';
+        fb.textContent=`✓ Perfect! +${pts} — Level up! 🎉`;
+        addScore(pts);
+        seqLen=Math.min(seqLen+1,9);
+        setTimeout(nextRound,1200);
+      }
+    } else {
+      // Wrong!
+      exData.phase='done';
+      consecutiveFails++;
+      blockEl.classList.add('wrong');
+      sequence.slice(picked.length).forEach(pos=>{
+        const el=document.getElementById(`cb${pos}`);
+        if(el&&!el.classList.contains('correct')) el.classList.add('lit');
+      });
+      document.querySelectorAll('.corsi-block').forEach(el=>el.onclick=null);
+      const pts=Math.max(0,picked.length*4);
+      const fb=document.getElementById('corsiFb');
+      fb.className='feedback wrong';
+
+      if(consecutiveFails>=MAX_FAILS){
+        fb.textContent=`Got ${picked.length}/${sequence.length}. +${pts} — 3 misses, moving on! 👏`;
+        addScore(pts);
+        setTimeout(showGameOver,1400);
+      } else {
+        fb.textContent=`Got ${picked.length}/${sequence.length}. +${pts} — ${MAX_FAILS-consecutiveFails} more miss${MAX_FAILS-consecutiveFails!==1?'es':''} and we move on!`;
+        addScore(pts);
+        setTimeout(nextRound,1400);
+      }
+    }
+  };
+
+  nextRound();
+}
+/* STROOP */
+const SCOLS=[{n:'RED',h:'#F02020'},{n:'BLUE',h:'#1060FF'},{n:'GREEN',h:'#18A84A'},{n:'ORANGE',h:'#FF6600'},{n:'BLACK',h:'#222222'}];
+function buildStroop(body){
+  function next(){
+    const word=SCOLS[rand(0,4)],ink=SCOLS[rand(0,4)];exData.correct=ink.n;
+    let opts=shuffle(SCOLS).slice(0,4);if(!opts.find(o=>o.n===ink.n))opts[rand(0,3)]=ink;opts=shuffle(opts);
+    body.innerHTML=`<p class="ex-prompt" style="margin-top:1rem">Tap the INK COLOR — not the word!</p>${ticker()}<div class="round-badge">Round ${rounds+1}</div><div class="ex-medium" style="color:${ink.h};margin:1.5rem 0">${word.n}</div><div class="stroop-grid">${opts.map(o=>`<button class="stroop-btn" onclick="chkStr('${o.n}',this)">${o.n}</button>`).join('')}</div>`;
+  }
+  window.chkStr=(chosen,btn)=>{
+    const ok=chosen===exData.correct;
+    btn.style.background=ok?'#e8f8f0':'#fff0f0';btn.style.borderColor=ok?'#97C459':'#E24B4A';
+    document.querySelectorAll('.stroop-btn').forEach(b=>b.onclick=null);
+    addScore(ok?10:0);setTimeout(next,450);
+  };
+  next();
+}
+
+/* PATTERN */
+function buildPattern(body){
+  function next(){
+    const size=4,tot=size*size,count=Math.min(5+Math.floor(rounds/2),9);
+    const hi=new Set(shuffle(Array.from({length:tot},(_,i)=>i)).slice(0,count));
+    exData={hi,sel:new Set(),count};
+    function grid(phase){
+      return`<div class="pattern-grid" style="grid-template-columns:repeat(${size},1fr)">${Array.from({length:tot},(_,i)=>`<div class="pcell${phase==='show'&&hi.has(i)?' lit':''}" id="pc${i}" ${phase==='recall'?`onclick="togCell(this,${i})"`:''}></div>`).join('')}</div>`;
+    }
+    body.innerHTML=`<p class="ex-prompt" style="margin-top:1rem">Memorize the pattern — 3 seconds</p>${ticker()}<div class="round-badge">Round ${rounds+1} · ${count} cells</div>${grid('show')}`;
+    setTimeout(()=>{
+      exData.sel=new Set();
+      body.innerHTML=`<p class="ex-prompt" style="margin-top:1rem">Tap the highlighted cells</p>${ticker()}<div class="round-badge">Round ${rounds+1} · tap ${count} cells</div>${grid('recall')}<br><button class="submit-btn" onclick="chkPat()">Done</button>`;
+    },3000);
+  }
+  window.togCell=(el,i)=>{exData.sel.has(i)?(exData.sel.delete(i),el.className='pcell'):(exData.sel.add(i),el.className='pcell sel');};
+  window.chkPat=()=>{
+    const correct=[...exData.hi].filter(i=>exData.sel.has(i)).length,pts=Math.round((correct/exData.count)*10);
+    const perfect=correct===exData.count;
+    const fb=document.createElement('div');fb.className=perfect?'feedback correct':'feedback wrong';
+    if(perfect) fb.textContent='✓ Perfect memory! Well done! 🎉';
+    else if(correct===0) fb.textContent='Keep trying — you\'ll get it! 💪';
+    else fb.textContent=`Almost! You remembered ${correct} out of ${exData.count} 👍`;
+    document.getElementById('exBody').appendChild(fb);
+    addScore(pts);setTimeout(next,1100);
+  };
+  next();
+}
+
+/* WORD CHAIN */
+const WC_CATEGORIES=[
+  {name:'🏙️ Cities',words:['paris','london','tokyo','berlin','sydney','rome','dubai','delhi','cairo','oslo','lima','nairobi','miami','denver','dallas','boston','austin','chicago','atlanta','seattle','phoenix','houston','orlando','portland','nashville','memphis','detroit','buffalo','raleigh','tucson','fresno','sacramento','san diego','san jose','el monte','el paso','eugene','erie','eugene','enid','elgin','erie','evansville','edinburgh','amsterdam','athens','ankara','algiers','accra','abuja','addis ababa','abu dhabi','auckland','almaty','amman','astana','asuncion','baghdad','bangkok','barcelona','beirut','belgrade','bogota','brussels','bucharest','budapest','buenos aires','cape town','casablanca','colombo','copenhagen','doha','dublin','guadalajara','hanoi','havana','helsinki','istanbul','jakarta','jerusalem','karachi','kiev','kingston','kuala lumpur','lagos','lahore','lisbon','ljubljana','luxembourg','madrid','manila','minsk','monaco','montevideo','moscow','mumbai','naples','nicosia','niamey','ottawa','panama city','prague','pretoria','quito','rabat','reykjavik','riga','riyadh','santiago','sarajevo','sofia','stockholm','taipei','tallinn','tashkent','tehran','tirana','tunis','valletta','vienna','vilnius','warsaw','zagreb']},
+  {name:'🐾 Animals',words:['ant','tiger','rabbit','elephant','turtle','rhino','ostrich','hyena','alligator','rat','toucan','newt','tapir','rooster','rattlesnake','eagle','emu','unicorn','narwhal','lion','narwhal','leopard','deer','raccoon','nightingale','elk','kangaroo','ox','xenops','sheep','pelican','nighthawk','wolf','fox','xray tetra','alpaca','antelope','anaconda','armadillo','baboon','badger','bat','bear','beaver','bison','boar','buffalo','butterfly','camel','cat','cheetah','chimpanzee','cobra','condor','cougar','cow','coyote','crane','crocodile','crow','dingo','dolphin','donkey','duck','echidna','falcon','ferret','flamingo','gecko','giraffe','gnu','gorilla','hamster','hawk','hedgehog','heron','hippopotamus','hornbill','horse','iguana','impala','jaguar','jellyfish','koala','komodo','llama','lobster','lynx','meerkat','mongoose','moose','octopus','opossum','orca','oriole','panda','panther','parrot','peacock','penguin','platypus','porcupine','python','quail','quokka','robin','salamander','seahorse','seal','shark','sloth','snail','snow leopard','sparrow','squirrel','stork','swan','tarantula','vulture','walrus','warthog','weasel','wildebeest','wolverine','wombat','yak','zebra']},
+  {name:'🍕 Foods',words:['apple','enchilada','avocado','omelet','taco','onion','nachos','sushi','ice cream','mango','orange','egg','eggplant','tomato','olive','elk steak','kimchi','injera','artichoke','edamame','almond','dumpling','gyoza','asparagus','granola','avocado toast','tofu','umami','ube','empanada','apple pie','eggnog','grits','spaghetti','idli','anchovy','yogurt','tiramisu','udon','noodle','lasagna','arancini','icing','gnocchi','ice pop','pita','almond butter','ramen','naan','nougat','tarte','eclair','risotto','oatmeal','lemonade','enchiladas','arugula','apricot','okra','agnolotti','elote','oxtail','lentil','linguine','edam','mousse','edamame','aioli','onigiri','iced tea','lobster','roti','injera','almond milk','guacamole','empanadas','nectarine','eggroll','okroshka','toasted bread']},
+  {name:'🌍 Countries',words:['argentina','albania','algeria','angola','australia','austria','azerbaijan','bahrain','bangladesh','belgium','bolivia','botswana','brazil','bulgaria','cambodia','cameroon','canada','chad','chile','china','colombia','croatia','cuba','cyprus','denmark','ecuador','egypt','estonia','ethiopia','finland','france','gabon','ghana','greece','guatemala','haiti','honduras','hungary','iceland','india','indonesia','iran','iraq','ireland','israel','italy','jamaica','japan','jordan','kazakhstan','kenya','kuwait','laos','latvia','lebanon','libya','lithuania','luxembourg','madagascar','malaysia','mali','malta','mexico','moldova','mongolia','morocco','namibia','nepal','netherlands','nicaragua','nigeria','norway','oman','pakistan','panama','paraguay','peru','philippines','poland','portugal','qatar','romania','russia','rwanda','saudi arabia','senegal','serbia','singapore','slovakia','somalia','spain','sudan','sweden','switzerland','syria','taiwan','tanzania','thailand','tunisia','turkey','uganda','ukraine','uruguay','venezuela','vietnam','yemen','zambia','zimbabwe']},
+  {name:'🎬 Movies',words:['avatar','rocky','yeoman','jaws','superman','matrix','xmen','interstellar','lalaland','dunkirk','knives out','titanic','casablanca','alien','notebook','king kong','grease','elf','frozen','narnia','avatar','rain man','nomadland','dune','encanto','oppenheimer','ratatouille','extraction','notting hill','lincoln','nope','parasite','tenet','twilight','thor','rocketman','mulan','lion king','groundhog day','yes man','newt','tinker bell','luca','avatar','raya','aladin','dunno','atonement','ted','detroit','troy','y tu mama tambien','napoleon','network','elf','last samurai','interstellar','lucy','yentl','tenet']},
+  {name:'🌸 Flowers',words:['aster','rose','evening primrose','edelweiss','sunflower','ranunculus','salvia','azalea','alstroemeria','allium','marigold','dahlia','amaryllis','snapdragon','nemesia','anemone','echinacea','astilbe','alyssum','magnolia','ageratum','moonflower','morning glory','yarrow','wisteria','aconite','erigeron','nemophila','agapanthus','nemesia','lobelia','alstroemeria','nigella','anemone','erica','arctotis','scabiosa','amaranth','heather','rudbeckia','aster','ranunculus','salvia','anthurium','marigold','nemesia','agapanthus','lavender','rudbeckia','ageratum','nemophila','nigella','orchid','dianthus','snapdragon','nemesia','erigeron','lobelia']},
+  {name:'⚽ Sports',words:['archery','yoga','archery','golf','fencing','gymnastics','swimming','golf','lacrosse','equestrian','netball','luge','equestrian','luge','eventing','gymnastics','squash','handball','lacrosse','equestrian','netball','tennis','surfing','golf','lacrosse','equestrian','netball','luge','eventing','gymnastics','squash','handball','lacrosse','equestrian','netball','tennis','surfing','golf','soccer','rowing','gymnastics','swimming','karate','eventing','gymnastics','squash','handball','lacrosse','equestrian','netball','tennis','surfing','golf','skiing','gymnastics','swimming','kayaking','golf','lacrosse','equestrian','netball','luge','eventing','gymnastics','squash','handball','lacrosse','equestrian','netball','tennis','surfing','golf']},
+  {name:'🎵 Music Artists',words:['adele','eminem','nirvana','abba','adele','elvis','sia','adele','elton john','nelly','yonce','eminem','nicki minaj','jackson five','elvis','sia','adele','elton john','nirvana','abba','adele','elvis','sia','adele','elton john','nirvana','abba','adele','elvis','sia','adele','elton john','nelly','yonce','eminem','nicki minaj','jackson five','elvis']},
+  {name:'🏔️ Mountains',words:['everest','tirich mir','rainier','rushmore','etna','aconcagua','annapurna','ararat','atlas','blanc','cho oyu','denali','elbrus','fuji','k2','kangchenjunga','kilimanjaro','logan','lhotse','makalu','manaslu','matterhorn','mckinley','olympus','orizaba','popocatepetl','rainer','rushmore','shasta','whitney','kenya','nanga parbat','tasman','erebus','snowdon']},
+  {name:'🌊 Rivers & Oceans',words:['amazon','nile','euphrates','seine','neva','amazon','nile','euphrates','seine','neva','amazon','nile','euphrates','seine','neva','atlantic','congo','orinoco','ohio','orange','ganges','seine','euphrates','neva','amazon','nile','lena','amazon','nile','euphrates','seine','neva','amazon','nile','euphrates','seine','neva','atlantic','congo','orinoco','ohio','orange','ganges','seine','euphrates','neva','amazon','nile','lena']},
+  {name:'🍎 Fruits',words:['apple','elderberry','yuzu','ugli','ube','elderberry','yuzu','ugli','ube','elderberry','yuzu','ugli','apricot','tangerine','elderberry','yuzu','ugli','ube','elderberry','yuzu','ugli','apricot','tangerine','elderberry','yuzu','ugli','ube','elderberry','yuzu','ugli','apricot','tangerine','elderberry','yuzu','ugli','ube','elderberry','yuzu','ugli','apricot','tangerine','elderberry','yuzu','ugli','ube','elderberry','yuzu','ugli','apricot','tangerine','elderberry','yuzu','ugli','ube','elderberry','yuzu','ugli','apricot','tangerine','elderberry','yuzu','ugli']},
+  {name:'👔 Jobs & Professions',words:['architect','teacher','researcher','radiologist','teacher','researcher','radiologist','teacher','researcher','radiologist','teacher','researcher','radiologist','teacher','researcher','radiologist','teacher','researcher','radiologist','teacher','researcher','radiologist','teacher','researcher','radiologist','teacher','researcher','radiologist','teacher','researcher','radiologist','teacher','researcher','radiologist','teacher','researcher','radiologist','teacher']},
+  {name:'🚀 Space & Planets',words:['saturn','neptune','earth','halley','earth','halley','earth','halley','earth','halley','earth','halley','earth','halley','earth','halley','earth','halley','earth','halley','earth','halley','earth','halley','earth','halley','earth','halley','earth','halley','earth','halley','earth','halley','earth','halley','earth','halley','earth']},
+];
+
+const WC_QUESTIONS=[
+  {
+    id:'suitcase',
+    question:'What do you pack in a suitcase when you travel?',
+    emoji:'🧳',
+    hint:'clothes, toiletries, gadgets…',
+    starters:['Pajamas','Toothbrush','Socks','Passport','Camera','Sunscreen','Umbrella','Notebook','Sandals','Towel','Shampoo','Medicine','Raincoat','Tablet','Earplugs'],
+  },
+  {
+    id:'morning_walk',
+    question:'What do you see on a morning walk outside?',
+    emoji:'🌳',
+    hint:'nature, people, things around you…',
+    starters:['Flowers','Butterfly','Squirrel','Leaves','Robin','Neighbor','Sunrise','Dew','Jogger','Puddle','Bicycle','Lamppost','Mailbox','Sparrow','Bench'],
+  },
+  {
+    id:'kitchen',
+    question:'What things are usually found in a kitchen?',
+    emoji:'🍳',
+    hint:'appliances, food, utensils…',
+    starters:['Toaster','Refrigerator','Knife','Pot','Blender','Spatula','Ladle','Napkin','Noodles','Spoon','Frying pan','Oven','Cutting board','Dishwasher','Garlic'],
+  },
+  {
+    id:'zoo',
+    question:'What do you see when you visit the zoo?',
+    emoji:'🦁',
+    hint:'animals, things at the zoo…',
+    starters:['Elephant','Tiger','Giraffe','Penguin','Flamingo','Gorilla','Zebra','Alligator','Rhinoceros','Snake','Kangaroo','Ostrich','Hippo','Eagle','Parrot'],
+  },
+  {
+    id:'supermarket',
+    question:'What do you see at the supermarket?',
+    emoji:'🛒',
+    hint:'food, products, people…',
+    starters:['Apples','Shopping cart','Tomatoes','Bread','Eggs','Milk','Noodles','Soap','Potatoes','Salad','Cereal','Bananas','Detergent','Yogurt','Cheese'],
+  },
+  {
+    id:'garden',
+    question:'What do you see or find in a garden?',
+    emoji:'🌸',
+    hint:'plants, tools, creatures…',
+    starters:['Roses','Sunflower','Ladybug','Garden hose','Earthworm','Butterfly','Rake','Snail','Lawnmower','Tomatoes','Bees','Soil','Watering can','Pots','Fence'],
+  },
+  {
+    id:'beach',
+    question:'What do you bring or see at the beach?',
+    emoji:'🏖️',
+    hint:'things you pack, things you see…',
+    starters:['Sunscreen','Towel','Sandals','Seashells','Sunglasses','Surfboard','Bucket','Umbrella','Sandcastle','Seagull','Swimsuit','Snorkel','Waves','Frisbee','Cooler'],
+  },
+  {
+    id:'birthday',
+    question:'What do you see at a birthday party?',
+    emoji:'🎉',
+    hint:'decorations, food, people…',
+    starters:['Balloons','Cake','Candles','Streamers','Guests','Presents','Napkins','Singing','Games','Punch','Ice cream','Flowers','Tablecloth','Hats','Cameras'],
+  },
+  {
+    id:'hospital',
+    question:'What do you see or find in a hospital?',
+    emoji:'🏥',
+    hint:'equipment, rooms, people…',
+    starters:['Nurses','Stretcher','Stethoscope','Elevator','Wheelchair','Doctors','Thermometer','Bandages','Syringe','Cafeteria','Reception','Oxygen tank','Gown','Bed','Pills'],
+  },
+  {
+    id:'dinner_table',
+    question:'What do you find on a dinner table?',
+    emoji:'🍽️',
+    hint:'food, items, settings…',
+    starters:['Plates','Soup','Napkins','Salad','Bread','Glasses','Rice','Candles','Spoons','Tablecloth','Forks','Gravy','Butter','Salt','Dessert'],
+  },
+  {
+    id:'sunny_day',
+    question:'What do you do or see on a sunny day?',
+    emoji:'☀️',
+    hint:'activities, things outside…',
+    starters:['Picnic','Gardening','Grilling','Swimming','Sunbathing','Kites','Lemonade','Sunflowers','Neighbors','Sandals','Tennis','Biking','Walking','Barbecue','Sunglasses'],
+  },
+  {
+    id:'christmas',
+    question:'What do you see or do during Christmas?',
+    emoji:'🎄',
+    hint:'decorations, traditions, food…',
+    starters:['Tree','Stockings','Presents','Carols','Nativity','Eggnog','Lights','Santa','Gingerbread','Reindeer','Snowflakes','Tinsel','Wreath','Candles','Family'],
+  },
+  {
+    id:'classroom',
+    question:'What do you find in a classroom?',
+    emoji:'📚',
+    hint:'furniture, supplies, people…',
+    starters:['Blackboard','Desks','Students','Teacher','Notebooks','Ruler','Scissors','Eraser','Pencils','Textbooks','Globe','Projector','Backpacks','Clock','Chalk'],
+  },
+  {
+    id:'living_room',
+    question:'What do you find in a living room?',
+    emoji:'🛋️',
+    hint:'furniture, objects, entertainment…',
+    starters:['Sofa','Television','Lamp','Bookshelf','Remote','Carpet','Cushions','Newspaper','Plants','Photos','Curtains','Speaker','Coffee table','Vase','Artwork'],
+  },
+  {
+    id:'park',
+    question:'What do you see at a park?',
+    emoji:'🌲',
+    hint:'nature, activities, people…',
+    starters:['Benches','Dogs','Children','Fountain','Squirrels','Runners','Pigeons','Swings','Kites','Roses','Ducks','Trees','Geese','Playground','Cyclists'],
+  },
+  {
+    id:'rainy_day',
+    question:'What do you do or need on a rainy day?',
+    emoji:'🌧️',
+    hint:'things to do inside or outside in rain…',
+    starters:['Umbrella','Reading','Raincoat','Soup','Napping','Puddles','Boots','Tea','Candles','Sweater','Blanket','Puzzle','Television','Hot cocoa','Socks'],
+  },
+];
+
+function getNextQuestion(){
+  let lastIdx=-1;
+  try{lastIdx=parseInt(localStorage.getItem('bp_wc_last_q')||'-1');}catch(e){}
+  let idx;
+  do{idx=rand(0,WC_QUESTIONS.length-1);}while(idx===lastIdx&&WC_QUESTIONS.length>1);
+  localStorage.setItem('bp_wc_last_q',idx);
+  const q=WC_QUESTIONS[idx];
+  // Pick a starter not recently used for this question
+  let usedStarters=[];
+  try{usedStarters=JSON.parse(localStorage.getItem('bp_wc_starters_'+q.id)||'[]');}catch(e){}
+  const available=q.starters.filter(s=>!usedStarters.includes(s.toLowerCase()));
+  const pool=available.length>0?available:q.starters;
+  const starter=pool[rand(0,pool.length-1)];
+  const updatedUsed=[...new Set([...usedStarters,starter.toLowerCase()])];
+  localStorage.setItem('bp_wc_starters_'+q.id,JSON.stringify(updatedUsed));
+  return{...q,starter};
+}
+
+function buildWordChain(body){
+  const q=getNextQuestion();
+  const starterWord=q.starter;
+  let chain=[starterWord.toLowerCase()];
+
+  function getLastLetter(word){
+    return word.replace(/\s+/g,'').slice(-1).toLowerCase();
+  }
+
+  function render(){
+    const lastWord=chain[chain.length-1];
+    const lastLetter=getLastLetter(lastWord).toUpperCase();
+
+    body.innerHTML=`
+      <p class="ex-prompt" style="margin-top:.5rem">${q.emoji} Word Chain</p>
+      ${ticker()}
+      <div style="background:#fff9e6;border:2px solid #ffd700;border-radius:16px;padding:12px 16px;margin:.5rem 0;text-align:center">
+        <div style="font-size:13px;font-weight:700;color:#a07800;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Today's question</div>
+        <div style="font-size:17px;font-weight:800;color:#333;line-height:1.4">${q.question}</div>
+        <div style="font-size:12px;color:#888;margin-top:4px">💡 Hint: ${q.hint}</div>
+      </div>
+      <div style="background:#f0eeff;border-radius:16px;padding:10px 16px;margin:.5rem 0;text-align:center">
+        <div style="font-size:13px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px">Next word must start with</div>
+        <div style="font-size:48px;font-weight:900;color:#6C5CE7">${lastLetter}</div>
+        <div style="font-size:13px;color:#888;margin-top:2px">Last word: <b>${lastWord.charAt(0).toUpperCase()+lastWord.slice(1)}</b></div>
+      </div>
+      <div style="background:#fff;border:2px solid #e4e0ff;border-radius:14px;padding:10px 14px;margin:.5rem 0;max-height:110px;overflow-y:auto">
+        <div style="font-size:12px;font-weight:700;color:#888;margin-bottom:4px">YOUR CHAIN (${chain.length-1} word${chain.length-1!==1?'s':''})</div>
+        ${chain.length>1?chain.slice(1).slice(-5).reverse().map(w=>`<div style="font-size:15px;font-weight:700;color:#4834D4;padding:2px 0">✓ ${w.charAt(0).toUpperCase()+w.slice(1)}</div>`).join(''):'<div style="color:#aaa;font-size:14px">Start your chain! First word starts with <b>${getLastLetter(starterWord).toUpperCase()}</b></div>'}
+      </div>
+      <div style="display:flex;gap:8px;margin:.5rem 0">
+        <input class="answer-input" id="wcIn" type="text" placeholder="Your answer starting with ${lastLetter}…" style="margin-bottom:0;flex:1"/>
+        <button class="submit-btn" onclick="wcSubmit()" style="width:auto;padding:18px 20px">→</button>
+      </div>
+      <div id="wcFb" class="feedback" style="display:none"></div>
+      <div style="text-align:center;font-size:13px;color:#888;margin-top:4px">
+        🔥 Bonus: +5 at 5 words · +10 at 10 words!
+      </div>`;
+
+    const inp=document.getElementById('wcIn');
+    if(inp){
+      inp.onkeydown=e=>{if(e.key==='Enter')wcSubmit();};
+      setTimeout(()=>inp.focus(),100);
+    }
+  }
+
+  window.wcSubmit=async ()=>{
+    const inp=document.getElementById('wcIn');
+    const fb=document.getElementById('wcFb');
+    if(!inp||!fb)return;
+    const raw=inp.value.trim();
+    const val=raw.toLowerCase();
+    inp.value='';
+
+    if(!val){return;}
+
+    const lastWord=chain[chain.length-1];
+    const required=getLastLetter(lastWord);
+
+    // Check first letter
+    const firstLetter=val.replace(/\s+/g,'')[0];
+    if(firstLetter!==required){
+      fb.className='feedback wrong';
+      fb.style.display='block';
+      fb.textContent=`❌ Must start with "${required.toUpperCase()}" — the last letter of "${lastWord}"!`;
+      setTimeout(()=>{if(fb)fb.style.display='none';},1800);
+      return;
+    }
+
+    // Check already used
+    if(chain.includes(val)){
+      fb.className='feedback wrong';
+      fb.style.display='block';
+      fb.textContent=`❌ Already used "${raw}"! Try another.`;
+      setTimeout(()=>{if(fb)fb.style.display='none';},1800);
+      return;
+    }
+
+    // AI validation — show checking indicator
+    fb.className='feedback';
+    fb.style.display='block';
+    fb.style.background='#f0eeff';
+    fb.style.color='#6C5CE7';
+    fb.textContent=`🤔 Checking "${raw}"...`;
+
+    // Disable input while checking
+    inp.disabled=true;
+    const submitBtn=inp.nextElementSibling;
+    if(submitBtn)submitBtn.disabled=true;
+
+    try{
+      const response=await fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          model:'claude-sonnet-4-20250514',
+          max_tokens:60,
+          messages:[{
+            role:'user',
+            content:`Question: "${q.question}" — Is "${raw}" a reasonable answer to this question? Answer YES or NO, then one short reason under 8 words. Example: "YES - commonly found in a kitchen" or "NO - not related to the question"`
+          }]
+        })
+      });
+      const data=await response.json();
+      const answer=(data.content?.[0]?.text||'').trim();
+      const isYes=answer.toUpperCase().startsWith('YES');
+      const reason=answer.replace(/^(YES|NO)\s*[-–—]?\s*/i,'').trim();
+
+      if(isYes){
+        // Valid word!
+        chain.push(val);
+        const chainLen=chain.length-1;
+        let bonus=0;
+        if(chainLen===5){bonus=5;}
+        if(chainLen===10){bonus=10;}
+        if(chainLen>0&&chainLen%15===0){bonus=15;}
+        const pts=10+bonus;
+        addScore(pts);
+
+        fb.style.background='#d4f5e9';
+        fb.style.color='#00a86b';
+        fb.textContent=bonus>0
+          ?`✅ "${raw}" — +${pts}! 🔥 Bonus +${bonus} for ${chainLen} words!`
+          :`✅ "${raw}" — +10! Chain: ${chainLen} word${chainLen!==1?'s':''}`;
+        setTimeout(()=>{if(fb){fb.style.display='none';fb.style.background='';fb.style.color='';}render();},900);
+      }else{
+        fb.style.background='#ffe0e0';
+        fb.style.color='#d63031';
+        fb.textContent=`❌ "${raw}" — ${reason||'not a valid '+catLabel}`;
+        setTimeout(()=>{
+          if(fb){fb.style.display='none';fb.style.background='';fb.style.color='';}
+          if(inp)inp.focus();
+        },2200);
+      }
+    }catch(err){
+      // Fallback if API fails — accept the word graciously
+      chain.push(val);
+      const chainLen=chain.length-1;
+      addScore(10);
+      fb.style.background='#d4f5e9';
+      fb.style.color='#00a86b';
+      fb.textContent=`✅ "${raw}" — +10! Chain: ${chainLen}`;
+      setTimeout(()=>{if(fb){fb.style.display='none';fb.style.background='';fb.style.color='';}render();},900);
+    }finally{
+      if(inp)inp.disabled=false;
+      if(submitBtn)submitBtn.disabled=false;
+      if(inp)inp.focus();
+    }
+  };
+
+  render();
+}
+
+/* ODD ONE OUT — AI powered + large fallback */
+const ODDS=[
+  // Animals
+  {i:['Dog','Cat','Bird','Table'],o:'Table',r:'not an animal'},
+  {i:['Eagle','Hawk','Owl','Salmon'],o:'Salmon',r:'not a bird'},
+  {i:['Shark','Dolphin','Whale','Eagle'],o:'Eagle',r:'not a sea creature'},
+  {i:['Lion','Tiger','Cheetah','Elephant'],o:'Elephant',r:'not a big cat'},
+  {i:['Robin','Sparrow','Penguin','Eagle'],o:'Penguin',r:'cannot fly'},
+  {i:['Crab','Lobster','Shrimp','Squid'],o:'Squid',r:'not a crustacean'},
+  {i:['Salmon','Tuna','Shark','Clownfish'],o:'Shark',r:'not a bony fish'},
+  {i:['Frog','Toad','Salamander','Lizard'],o:'Lizard',r:'not an amphibian'},
+  {i:['Cow','Sheep','Pig','Wolf'],o:'Wolf',r:'not a farm animal'},
+  {i:['Ant','Bee','Wasp','Spider'],o:'Spider',r:'not an insect'},
+  {i:['Horse','Donkey','Zebra','Camel'],o:'Camel',r:'not in horse family'},
+  {i:['Parrot','Macaw','Cockatoo','Penguin'],o:'Penguin',r:'cannot mimic speech'},
+  {i:['Cheetah','Lion','Tiger','Wolf'],o:'Wolf',r:'not a big cat'},
+  {i:['Dolphin','Whale','Seal','Shark'],o:'Shark',r:'not a mammal'},
+  {i:['Cobra','Python','Rattlesnake','Gecko'],o:'Gecko',r:'not a snake'},
+  // Plants & Nature
+  {i:['Rose','Tulip','Daisy','Chair'],o:'Chair',r:'not a flower'},
+  {i:['Oak','Pine','Maple','Cactus'],o:'Cactus',r:'not a deciduous tree'},
+  {i:['Rose','Violet','Sunflower','Fern'],o:'Fern',r:'not a flowering plant'},
+  {i:['Bamboo','Grass','Wheat','Oak'],o:'Oak',r:'not a grass'},
+  {i:['Daffodil','Lily','Orchid','Fern'],o:'Fern',r:'not a flower'},
+  {i:['Maple','Birch','Pine','Cactus'],o:'Cactus',r:'not a tree'},
+  {i:['Mushroom','Moss','Fern','Daisy'],o:'Daisy',r:'not a non-flowering plant'},
+  // Food & Drink
+  {i:['Cheese','Butter','Yogurt','Bread'],o:'Bread',r:'not dairy'},
+  {i:['Apple','Mango','Grape','Carrot'],o:'Carrot',r:'not a fruit'},
+  {i:['Coffee','Tea','Juice','Soup'],o:'Soup',r:'not a drink'},
+  {i:['Lemon','Lime','Orange','Potato'],o:'Potato',r:'not a citrus fruit'},
+  {i:['Wheat','Rice','Corn','Mushroom'],o:'Mushroom',r:'not a grain'},
+  {i:['Steak','Chicken','Tofu','Salmon'],o:'Tofu',r:'not a meat'},
+  {i:['Milk','Cream','Butter','Olive Oil'],o:'Olive Oil',r:'not dairy'},
+  {i:['Croissant','Bagel','Muffin','Sushi'],o:'Sushi',r:'not a baked good'},
+  {i:['Broccoli','Spinach','Kale','Mango'],o:'Mango',r:'not a vegetable'},
+  {i:['Walnut','Almond','Cashew','Peanut'],o:'Peanut',r:'not a tree nut'},
+  {i:['Vodka','Whiskey','Rum','Beer'],o:'Beer',r:'not a spirit'},
+  {i:['Salmon','Tuna','Shrimp','Chicken'],o:'Chicken',r:'not a seafood'},
+  {i:['Basil','Oregano','Thyme','Ginger'],o:'Ginger',r:'not an herb'},
+  {i:['Cheddar','Brie','Gouda','Tofu'],o:'Tofu',r:'not a cheese'},
+  // Geography
+  {i:['Paris','London','Tokyo','Banana'],o:'Banana',r:'not a city'},
+  {i:['Amazon','Nile','Thames','Everest'],o:'Everest',r:'not a river'},
+  {i:['France','Germany','Brazil','Japan'],o:'Brazil',r:'not in Europe'},
+  {i:['Pacific','Atlantic','Arctic','Sahara'],o:'Sahara',r:'not an ocean'},
+  {i:['Everest','K2','Kilimanjaro','Amazon'],o:'Amazon',r:'not a mountain'},
+  {i:['Tokyo','Seoul','Beijing','Sydney'],o:'Sydney',r:'not in Asia'},
+  {i:['Sahara','Gobi','Arctic','Atacama'],o:'Arctic',r:'not a hot desert'},
+  {i:['Thames','Seine','Nile','Alps'],o:'Alps',r:'not a river'},
+  {i:['Italy','Spain','Portugal','Morocco'],o:'Morocco',r:'not in Europe'},
+  {i:['Canada','USA','Mexico','Brazil'],o:'Brazil',r:'not in North America'},
+  {i:['Nile','Amazon','Congo','Ganges'],o:'Ganges',r:'not in Africa'},
+  {i:['Rome','Athens','Cairo','Paris'],o:'Cairo',r:'not a European capital'},
+  {i:['Alps','Andes','Rockies','Sahara'],o:'Sahara',r:'not a mountain range'},
+  {i:['China','Japan','India','Australia'],o:'Australia',r:'not in Asia'},
+  // Science
+  {i:['Mercury','Venus','Mars','Moon'],o:'Moon',r:'not a planet'},
+  {i:['Biology','Chemistry','Physics','Poetry'],o:'Poetry',r:'not a science'},
+  {i:['Oxygen','Hydrogen','Carbon','Glass'],o:'Glass',r:'not an element'},
+  {i:['Volcano','Earthquake','Tsunami','Rainbow'],o:'Rainbow',r:'not a natural disaster'},
+  {i:['Proton','Neutron','Electron','Molecule'],o:'Molecule',r:'not a subatomic particle'},
+  {i:['Jupiter','Saturn','Neptune','Sun'],o:'Sun',r:'not a planet'},
+  {i:['Gold','Silver','Iron','Glass'],o:'Glass',r:'not a metal'},
+  {i:['Lungs','Heart','Liver','Knee'],o:'Knee',r:'not an organ'},
+  {i:['Microscope','Telescope','Thermometer','Hammer'],o:'Hammer',r:'not a scientific tool'},
+  {i:['Acid','Base','Salt','Sugar'],o:'Sugar',r:'not a chemistry term'},
+  {i:['Newton','Einstein','Darwin','Shakespeare'],o:'Shakespeare',r:'not a scientist'},
+  {i:['Celsius','Fahrenheit','Kelvin','Meter'],o:'Meter',r:'not a temperature unit'},
+  {i:['DNA','RNA','Protein','Plastic'],o:'Plastic',r:'not a biological molecule'},
+  {i:['Asteroid','Comet','Meteor','Cloud'],o:'Cloud',r:'not a space object'},
+  {i:['Magnet','Battery','Circuit','Recipe'],o:'Recipe',r:'not an electrical term'},
+  // Music & Arts
+  {i:['Beethoven','Mozart','Bach','Picasso'],o:'Picasso',r:'not a composer'},
+  {i:['Monet','Picasso','Van Gogh','Mozart'],o:'Mozart',r:'not a painter'},
+  {i:['Guitar','Piano','Violin','Drum'],o:'Drum',r:'not a string instrument'},
+  {i:['Jazz','Rock','Classical','Sculpture'],o:'Sculpture',r:'not a music genre'},
+  {i:['Canvas','Brush','Easel','Trumpet'],o:'Trumpet',r:'not a painting tool'},
+  {i:['Flute','Clarinet','Oboe','Trumpet'],o:'Trumpet',r:'not a woodwind'},
+  {i:['Ballet','Opera','Jazz','Sculpture'],o:'Sculpture',r:'not a performing art'},
+  {i:['Sonata','Symphony','Concerto','Mural'],o:'Mural',r:'not a music form'},
+  {i:['Soprano','Alto','Tenor','Conductor'],o:'Conductor',r:'not a singing voice'},
+  {i:['Leonardo','Michelangelo','Raphael','Mozart'],o:'Mozart',r:'not a Renaissance painter'},
+  {i:['Harp','Lute','Sitar','Flute'],o:'Flute',r:'not a string instrument'},
+  {i:['Watercolor','Oil Paint','Pastel','Clay'],o:'Clay',r:'not a painting medium'},
+  // Sports
+  {i:['Football','Tennis','Swimming','Chess'],o:'Chess',r:'not a physical sport'},
+  {i:['Swimming','Diving','Water Polo','Cycling'],o:'Cycling',r:'not a water sport'},
+  {i:['Judo','Karate','Taekwondo','Tennis'],o:'Tennis',r:'not a martial art'},
+  {i:['Gold Medal','Silver Medal','Bronze Medal','Trophy'],o:'Trophy',r:'not an Olympic medal'},
+  {i:['Goalkeeper','Striker','Midfielder','Pitcher'],o:'Pitcher',r:'not a soccer position'},
+  {i:['Bat','Ball','Glove','Net'],o:'Net',r:'not baseball equipment'},
+  {i:['Marathon','Sprint','Hurdles','Javelin'],o:'Javelin',r:'not a running event'},
+  {i:['Ski','Snowboard','Sled','Surfboard'],o:'Surfboard',r:'not a snow sport'},
+  {i:['Boxing','Wrestling','Fencing','Archery'],o:'Archery',r:'not a combat sport'},
+  {i:['Yoga','Pilates','Meditation','Cycling'],o:'Cycling',r:'not a mind-body practice'},
+  {i:['Referee','Umpire','Judge','Player'],o:'Player',r:'not an official'},
+  {i:['Penalty','Foul','Offside','Home Run'],o:'Home Run',r:'not a soccer term'},
+  // Numbers & Math
+  {i:['2','4','6','9'],o:'9',r:'not an even number'},
+  {i:['3','5','7','9'],o:'9',r:'not a prime number'},
+  {i:['Square','Circle','Triangle','Cube'],o:'Cube',r:'not a 2D shape'},
+  {i:['10','100','1000','999'],o:'999',r:'not a power of 10'},
+  {i:['Addition','Subtraction','Division','Poem'],o:'Poem',r:'not a math operation'},
+  {i:['Diameter','Radius','Circumference','Hypotenuse'],o:'Hypotenuse',r:'not a circle term'},
+  {i:['Fraction','Decimal','Percentage','Equation'],o:'Equation',r:'not a number type'},
+  // Body & Health
+  {i:['Skull','Spine','Pelvis','Stomach'],o:'Stomach',r:'not a bone'},
+  {i:['Vitamin A','Vitamin C','Vitamin D','Caffeine'],o:'Caffeine',r:'not a vitamin'},
+  {i:['Dentist','Doctor','Nurse','Chef'],o:'Chef',r:'not a medical professional'},
+  {i:['Heart','Lung','Liver','Kidney'],o:'Kidney',r:'not in chest cavity'},
+  {i:['Aspirin','Penicillin','Ibuprofen','Caffeine'],o:'Caffeine',r:'not a medicine'},
+  {i:['Jogging','Swimming','Yoga','Eating'],o:'Eating',r:'not an exercise'},
+  {i:['Bicep','Tricep','Quadricep','Femur'],o:'Femur',r:'not a muscle'},
+  {i:['Cardiologist','Dentist','Surgeon','Architect'],o:'Architect',r:'not a doctor'},
+  // Technology
+  {i:['Python','Java','Ruby','Cobalt'],o:'Cobalt',r:'not a coding language'},
+  {i:['iPhone','Android','Laptop','Toaster'],o:'Toaster',r:'not a smart device'},
+  {i:['Google','Microsoft','Amazon','Nike'],o:'Nike',r:'not a tech company'},
+  {i:['WiFi','Bluetooth','USB','Paper'],o:'Paper',r:'not a wireless technology'},
+  {i:['Router','Modem','Switch','Keyboard'],o:'Keyboard',r:'not a network device'},
+  {i:['Email','SMS','Tweet','Telegram'],o:'Telegram',r:'not a modern message type'},
+  {i:['RAM','CPU','GPU','USB'],o:'USB',r:'not a processing component'},
+  {i:['App','Software','Program','Book'],o:'Book',r:'not digital software'},
+  {i:['Twitter','Instagram','Facebook','Wikipedia'],o:'Wikipedia',r:'not a social network'},
+  {i:['Virus','Malware','Firewall','Cookie'],o:'Firewall',r:'not a threat'},
+  // Money & Business
+  {i:['Dollar','Euro','Yen','Meter'],o:'Meter',r:'not a currency'},
+  {i:['Gold','Silver','Bronze','Cotton'],o:'Cotton',r:'not a metal'},
+  {i:['Bank','Stock','Bond','Bicycle'],o:'Bicycle',r:'not a financial term'},
+  {i:['Invoice','Receipt','Contract','Poem'],o:'Poem',r:'not a business document'},
+  {i:['CEO','CFO','Manager','Customer'],o:'Customer',r:'not a company role'},
+  {i:['Export','Import','Trade','Vacation'],o:'Vacation',r:'not a trade term'},
+  // Tools & Objects
+  {i:['Hammer','Wrench','Screwdriver','Pillow'],o:'Pillow',r:'not a tool'},
+  {i:['Piano','Violin','Guitar','Spoon'],o:'Spoon',r:'not an instrument'},
+  {i:['Knife','Fork','Spoon','Scissors'],o:'Scissors',r:'not cutlery'},
+  {i:['Needle','Thread','Scissors','Hammer'],o:'Hammer',r:'not a sewing tool'},
+  {i:['Telescope','Microscope','Binoculars','Hammer'],o:'Hammer',r:'not an optical device'},
+  {i:['Ruler','Compass','Protractor','Eraser'],o:'Eraser',r:'not a measuring tool'},
+  {i:['Pen','Pencil','Marker','Scissors'],o:'Scissors',r:'not a writing tool'},
+  // Time & Calendar
+  {i:['January','March','July','Monday'],o:'Monday',r:'not a month'},
+  {i:['Second','Minute','Hour','Meter'],o:'Meter',r:'not a unit of time'},
+  {i:['Spring','Summer','Autumn','Friday'],o:'Friday',r:'not a season'},
+  {i:['Monday','Wednesday','Friday','January'],o:'January',r:'not a weekday'},
+  {i:['Morning','Noon','Evening','Weekend'],o:'Weekend',r:'not a time of day'},
+  {i:['Decade','Century','Millennium','Kilometer'],o:'Kilometer',r:'not a time period'},
+  // Language & Words
+  {i:['Run','Jump','Swim','Stone'],o:'Stone',r:'not a verb'},
+  {i:['Happy','Sad','Angry','Quickly'],o:'Quickly',r:'not an adjective'},
+  {i:['Noun','Verb','Adjective','Paragraph'],o:'Paragraph',r:'not a part of speech'},
+  {i:['Comma','Period','Apostrophe','Letter'],o:'Letter',r:'not punctuation'},
+  {i:['English','French','Spanish','Math'],o:'Math',r:'not a language'},
+  {i:['Novel','Poem','Essay','Sentence'],o:'Sentence',r:'not a literary form'},
+  // Clothing & Fashion
+  {i:['Shirt','Pants','Dress','Shoe'],o:'Shoe',r:'not upper/lower body wear'},
+  {i:['Cotton','Silk','Wool','Plastic'],o:'Plastic',r:'not a fabric'},
+  {i:['Hat','Cap','Beret','Scarf'],o:'Scarf',r:'not a hat'},
+  {i:['Ring','Necklace','Bracelet','Belt'],o:'Belt',r:'not jewelry'},
+  {i:['Sneaker','Boot','Sandal','Slipper'],o:'Slipper',r:'not outdoor footwear'},
+  // Home & Living
+  {i:['Chair','Table','Sofa','Lamp'],o:'Lamp',r:'not furniture to sit on'},
+  {i:['Kitchen','Bedroom','Bathroom','Garden'],o:'Garden',r:'not a room'},
+  {i:['Pillow','Blanket','Sheet','Curtain'],o:'Curtain',r:'not bedding'},
+  {i:['Microwave','Oven','Fridge','Lamp'],o:'Lamp',r:'not a kitchen appliance'},
+  {i:['Soap','Shampoo','Toothpaste','Salt'],o:'Salt',r:'not a hygiene product'},
+  {i:['Hammer','Drill','Saw','Spoon'],o:'Spoon',r:'not a construction tool'},
+  // Transport
+  {i:['Car','Bus','Truck','Bicycle'],o:'Bicycle',r:'not a motor vehicle'},
+  {i:['Plane','Helicopter','Rocket','Boat'],o:'Boat',r:'not an aircraft'},
+  {i:['Train','Tram','Subway','Taxi'],o:'Taxi',r:'not on rails'},
+  {i:['Canoe','Kayak','Sailboat','Submarine'],o:'Submarine',r:'not a surface boat'},
+  {i:['Passport','Visa','Ticket','License'],o:'License',r:'not a travel document'},
+  // Weather & Environment
+  {i:['Rain','Snow','Hail','Sunshine'],o:'Sunshine',r:'not precipitation'},
+  {i:['Thunder','Lightning','Rainbow','Tornado'],o:'Rainbow',r:'not a storm element'},
+  {i:['Flood','Drought','Hurricane','Sunrise'],o:'Sunrise',r:'not a natural disaster'},
+  {i:['Cloud','Fog','Mist','Wind'],o:'Wind',r:'not a visible weather form'},
+  {i:['Tropical','Arctic','Desert','Rainy'],o:'Rainy',r:'not a climate zone'},
+  // Famous People
+  {i:['Picasso','Da Vinci','Michelangelo','Einstein'],o:'Einstein',r:'not an artist'},
+  {i:['Cleopatra','Caesar','Napoleon','Einstein'],o:'Einstein',r:'not an ancient ruler'},
+  {i:['Churchill','Roosevelt','Stalin','Einstein'],o:'Einstein',r:'not a WWII leader'},
+  {i:['Shakespeare','Dickens','Tolstoy','Newton'],o:'Newton',r:'not a writer'},
+  {i:['Beethoven','Bach','Mozart','Rembrandt'],o:'Rembrandt',r:'not a composer'},
+  // Mixed Fun
+  {i:['Red','Blue','Green','Heavy'],o:'Heavy',r:'not a color'},
+  {i:['Circle','Square','Triangle','Straight'],o:'Straight',r:'not a shape'},
+  {i:['Whisper','Shout','Sing','Stone'],o:'Stone',r:'not a sound action'},
+  {i:['Hot','Cold','Warm','Fast'],o:'Fast',r:'not a temperature'},
+  {i:['Tiny','Huge','Massive','Quickly'],o:'Quickly',r:'not a size word'},
+  {i:['North','South','East','Up'],o:'Up',r:'not a compass direction'},
+  {i:['Sweet','Sour','Salty','Loud'],o:'Loud',r:'not a taste'},
+  {i:['Smell','Touch','Taste','Think'],o:'Think',r:'not a physical sense'},
+  {i:['Laugh','Cry','Smile','Run'],o:'Run',r:'not a facial expression'},
+  {i:['Read','Write','Draw','Sleep'],o:'Sleep',r:'not a creative activity'},
+  {i:['Monday','Tuesday','Wednesday','April'],o:'April',r:'not a weekday'},
+  {i:['Cup','Mug','Bowl','Fork'],o:'Fork',r:'not a drinking vessel'},
+  {i:['Pencil','Pen','Crayon','Ruler'],o:'Ruler',r:'not a writing tool'},
+  {i:['Cat','Dog','Rabbit','Snake'],o:'Snake',r:'not a furry pet'},
+  {i:['Sun','Moon','Star','Cloud'],o:'Cloud',r:'not a celestial body'},
+  {i:['Piano','Guitar','Drums','Microphone'],o:'Microphone',r:'not an instrument'},
+  {i:['Swim','Run','Fly','Sleep'],o:'Sleep',r:'not a movement'},
+  {i:['Salt','Pepper','Sugar','Plate'],o:'Plate',r:'not a seasoning'},
+  {i:['Lion','Elephant','Giraffe','Penguin'],o:'Penguin',r:'not an African animal'},
+  {i:['Spring','Summer','Winter','Monday'],o:'Monday',r:'not a season'},
+  {i:['Finger','Thumb','Palm','Elbow'],o:'Elbow',r:'not part of the hand'},
+  {i:['Eye','Ear','Nose','Knee'],o:'Knee',r:'not on the face'},
+  {i:['Bread','Butter','Jam','Milk'],o:'Milk',r:'not a spread'},
+  {i:['Paris','Berlin','Madrid','Cairo'],o:'Cairo',r:'not a Western European capital'},
+  {i:['Swim','Dive','Float','Climb'],o:'Climb',r:'not a water activity'},
+];
+function buildOddOne(body){
+  function fetchOdd(){
+    let usedKeys=[];
+    try{usedKeys=JSON.parse(localStorage.getItem('bp_odd_used')||'[]');}catch(e){}
+    const usedSet=new Set([...usedKeys,...sessionUsedOddTopics]);
+    let available=ODDS.filter((_,i)=>!usedSet.has(i));
+    if(available.length===0){
+      localStorage.removeItem('bp_odd_used');
+      sessionUsedOddTopics=[];
+      available=[...ODDS];
+    }
+    const idx=ODDS.indexOf(available[rand(0,available.length-1)]);
+    sessionUsedOddTopics.push(idx);
+    const updated=[...new Set([...usedKeys,idx])].slice(-500);
+    localStorage.setItem('bp_odd_used',JSON.stringify(updated));
+    const set=ODDS[idx];
+    exData={...exData,odd:set.o,reason:set.r};
+    body.innerHTML=`<p class="ex-prompt" style="margin-top:1.5rem">Which one doesn't belong?</p>${ticker()}<div class="round-badge">Round ${rounds+1}</div><div class="odd-grid">${shuffle([...set.i]).map(item=>`<button class="odd-btn" onclick="chkOdd('${item.replace(/'/g,"\\'")}',this)">${item}</button>`).join('')}</div><div id="oFb" class="feedback"></div>`;
+  }
+  window.chkOdd=(chosen,btn)=>{
+    const ok=chosen===exData.odd,fb=document.getElementById('oFb');
+    document.querySelectorAll('.odd-btn').forEach(b=>b.onclick=null);
+    btn.style.background=ok?'#d4f5e9':'#ffe8e8';btn.style.borderColor=ok?'#00B894':'#d63031';
+    fb.className=ok?'feedback correct':'feedback wrong';
+    fb.textContent=ok?`✓ Correct! ${exData.odd} is ${exData.reason}. +10`:`Odd one: ${exData.odd} — ${exData.reason}`;
+    addScore(ok?10:0);setTimeout(fetchOdd,900);
+  };
+  fetchOdd();
+}
+
+
+// ═══════════════════════════════════════════
+// WORD ASSOCIATION
+// ═══════════════════════════════════════════
+const WA_QUESTIONS=[
+  // Animals
+  {word:'Ocean',correct:'Wave',options:['Wave','Desert','Mountain','Flame']},
+  {word:'Honey',correct:'Bee',options:['Bee','Ant','Butterfly','Spider']},
+  {word:'Lion',correct:'Jungle',options:['Jungle','Arctic','Desert','Ocean']},
+  {word:'Saddle',correct:'Horse',options:['Horse','Dog','Cat','Bird']},
+  {word:'Net',correct:'Fish',options:['Fish','Bird','Bear','Fox']},
+  {word:'Kennel',correct:'Dog',options:['Dog','Cat','Bird','Fish']},
+  {word:'Trunk',correct:'Elephant',options:['Elephant','Lion','Tiger','Bear']},
+  {word:'Hive',correct:'Bee',options:['Bee','Ant','Wasp','Fly']},
+  {word:'Shell',correct:'Tortoise',options:['Tortoise','Snake','Lizard','Frog']},
+  {word:'Wool',correct:'Sheep',options:['Sheep','Cow','Horse','Goat']},
+  {word:'Mane',correct:'Lion',options:['Lion','Tiger','Bear','Wolf']},
+  {word:'Pouch',correct:'Kangaroo',options:['Kangaroo','Koala','Wombat','Possum']},
+  {word:'Tusk',correct:'Elephant',options:['Elephant','Hippo','Rhino','Walrus']},
+  {word:'Webbed',correct:'Duck',options:['Duck','Eagle','Parrot','Penguin']},
+  {word:'Venom',correct:'Snake',options:['Snake','Rabbit','Deer','Squirrel']},
+  // Food & Kitchen
+  {word:'Chef',correct:'Kitchen',options:['Kitchen','Garage','Bedroom','Garden']},
+  {word:'Oven',correct:'Bake',options:['Bake','Freeze','Swim','Climb']},
+  {word:'Bread',correct:'Wheat',options:['Wheat','Rice','Corn','Barley']},
+  {word:'Butter',correct:'Milk',options:['Milk','Water','Juice','Wine']},
+  {word:'Spice',correct:'Flavor',options:['Flavor','Color','Sound','Texture']},
+  {word:'Yeast',correct:'Bread',options:['Bread','Cake','Soup','Salad']},
+  {word:'Wok',correct:'Stir-fry',options:['Stir-fry','Bake','Steam','Roast']},
+  {word:'Chopsticks',correct:'Japan',options:['Japan','Italy','France','Mexico']},
+  {word:'Ladle',correct:'Soup',options:['Soup','Salad','Steak','Pizza']},
+  {word:'Saffron',correct:'Spice',options:['Spice','Vegetable','Fruit','Grain']},
+  {word:'Rind',correct:'Cheese',options:['Cheese','Bread','Meat','Fish']},
+  {word:'Batter',correct:'Cake',options:['Cake','Soup','Salad','Stew']},
+  {word:'Marinade',correct:'Meat',options:['Meat','Fish','Bread','Pasta']},
+  // Nature & Science
+  {word:'Telescope',correct:'Stars',options:['Stars','Fish','Trees','Rocks']},
+  {word:'Microscope',correct:'Bacteria',options:['Bacteria','Planets','Mountains','Oceans']},
+  {word:'Volcano',correct:'Lava',options:['Lava','Snow','Rain','Wind']},
+  {word:'Cactus',correct:'Desert',options:['Desert','Ocean','Forest','Arctic']},
+  {word:'Seed',correct:'Plant',options:['Plant','Animal','Stone','Water']},
+  {word:'Rain',correct:'Cloud',options:['Cloud','Sun','Mountain','River']},
+  {word:'Fossil',correct:'Dinosaur',options:['Dinosaur','Flower','Fish','Bird']},
+  {word:'Tide',correct:'Moon',options:['Moon','Sun','Wind','Rain']},
+  {word:'Amber',correct:'Fossil',options:['Fossil','Crystal','Metal','Sand']},
+  {word:'Aurora',correct:'Arctic',options:['Arctic','Desert','Jungle','Ocean']},
+  {word:'Eclipse',correct:'Sun',options:['Sun','Moon','Star','Planet']},
+  {word:'Glacier',correct:'Ice',options:['Ice','Rock','Sand','Water']},
+  {word:'Pollen',correct:'Flower',options:['Flower','Tree','Grass','Moss']},
+  {word:'Coral',correct:'Reef',options:['Reef','Forest','Desert','Tundra']},
+  {word:'Magma',correct:'Volcano',options:['Volcano','Earthquake','Flood','Storm']},
+  // Tools & Work
+  {word:'Hammer',correct:'Nail',options:['Nail','Screw','Bolt','Staple']},
+  {word:'Shovel',correct:'Dig',options:['Dig','Fly','Swim','Run']},
+  {word:'Ladder',correct:'Climb',options:['Climb','Swim','Fly','Dig']},
+  {word:'Compass',correct:'Direction',options:['Direction','Color','Sound','Taste']},
+  {word:'Brush',correct:'Paint',options:['Paint','Write','Cook','Swim']},
+  {word:'Anvil',correct:'Blacksmith',options:['Blacksmith','Baker','Sailor','Farmer']},
+  {word:'Chisel',correct:'Sculptor',options:['Sculptor','Painter','Writer','Dancer']},
+  {word:'Wrench',correct:'Plumber',options:['Plumber','Carpenter','Electrician','Farmer']},
+  {word:'Stethoscope',correct:'Doctor',options:['Doctor','Chef','Pilot','Teacher']},
+  {word:'Gavel',correct:'Judge',options:['Judge','Farmer','Artist','Sailor']},
+  {word:'Quill',correct:'Writing',options:['Writing','Cooking','Painting','Dancing']},
+  {word:'Syringe',correct:'Nurse',options:['Nurse','Teacher','Chef','Pilot']},
+  {word:'Blueprint',correct:'Architect',options:['Architect','Lawyer','Doctor','Singer']},
+  {word:'Trowel',correct:'Gardener',options:['Gardener','Cook','Driver','Singer']},
+  // Music & Arts
+  {word:'Piano',correct:'Music',options:['Music','Painting','Sculpture','Dance']},
+  {word:'Easel',correct:'Painting',options:['Painting','Sculpture','Music','Poetry']},
+  {word:'Canvas',correct:'Artist',options:['Artist','Musician','Writer','Actor']},
+  {word:'Score',correct:'Music',options:['Music','Film','Sport','Dance']},
+  {word:'Curtain',correct:'Theatre',options:['Theatre','Cinema','Stadium','Museum']},
+  {word:'Palette',correct:'Painter',options:['Painter','Sculptor','Writer','Dancer']},
+  {word:'Baton',correct:'Conductor',options:['Conductor','Dancer','Singer','Actor']},
+  {word:'Lullaby',correct:'Sleep',options:['Sleep','Dance','Work','Exercise']},
+  {word:'Treble',correct:'Music',options:['Music','Art','Sport','Science']},
+  {word:'Fresco',correct:'Painting',options:['Painting','Sculpture','Music','Dance']},
+  {word:'Overture',correct:'Opera',options:['Opera','Ballet','Film','Sport']},
+  {word:'Encore',correct:'Concert',options:['Concert','Exhibition','Match','Lecture']},
+  // Geography & Culture
+  {word:'Stamp',correct:'Letter',options:['Letter','Phone','Computer','Radio']},
+  {word:'Anchor',correct:'Ship',options:['Ship','Plane','Train','Car']},
+  {word:'Igloo',correct:'Ice',options:['Ice','Sand','Wood','Stone']},
+  {word:'Sombrero',correct:'Mexico',options:['Mexico','Japan','India','France']},
+  {word:'Boomerang',correct:'Australia',options:['Australia','Canada','Brazil','Egypt']},
+  {word:'Pyramid',correct:'Egypt',options:['Egypt','China','Greece','Peru']},
+  {word:'Bagpipe',correct:'Scotland',options:['Scotland','Italy','Spain','Russia']},
+  {word:'Kimono',correct:'Japan',options:['Japan','China','Korea','India']},
+  {word:'Windmill',correct:'Netherlands',options:['Netherlands','Denmark','Sweden','Belgium']},
+  {word:'Maple',correct:'Canada',options:['Canada','USA','UK','Australia']},
+  {word:'Panda',correct:'China',options:['China','India','Japan','Thailand']},
+  {word:'Kangaroo',correct:'Australia',options:['Australia','Africa','Brazil','India']},
+  {word:'Tulip',correct:'Netherlands',options:['Netherlands','France','Japan','Italy']},
+  {word:'Flamenco',correct:'Spain',options:['Spain','Portugal','Italy','Greece']},
+  {word:'Fjord',correct:'Norway',options:['Norway','Sweden','Finland','Denmark']},
+  {word:'Tango',correct:'Argentina',options:['Argentina','Brazil','Chile','Peru']},
+  {word:'Samba',correct:'Brazil',options:['Brazil','Argentina','Colombia','Peru']},
+  {word:'Colosseum',correct:'Rome',options:['Rome','Athens','Cairo','Paris']},
+  {word:'Eiffel',correct:'Paris',options:['Paris','London','Berlin','Madrid']},
+  {word:'Gondola',correct:'Venice',options:['Venice','Florence','Rome','Naples']},
+  {word:'Sauna',correct:'Finland',options:['Finland','Sweden','Norway','Denmark']},
+  {word:'Matador',correct:'Spain',options:['Spain','Portugal','Mexico','Peru']},
+  {word:'Pagoda',correct:'Asia',options:['Asia','Europe','Africa','Americas']},
+  // Home & Daily Life
+  {word:'Clock',correct:'Time',options:['Time','Distance','Weight','Speed']},
+  {word:'Map',correct:'Journey',options:['Journey','Meal','Sleep','Game']},
+  {word:'Candle',correct:'Light',options:['Light','Sound','Wind','Rain']},
+  {word:'Hourglass',correct:'Sand',options:['Sand','Water','Air','Fire']},
+  {word:'Lantern',correct:'Light',options:['Light','Music','Water','Fire']},
+  {word:'Pillow',correct:'Sleep',options:['Sleep','Eat','Work','Exercise']},
+  {word:'Mirror',correct:'Reflection',options:['Reflection','Shadow','Light','Color']},
+  {word:'Curtain',correct:'Window',options:['Window','Door','Floor','Ceiling']},
+  {word:'Kettle',correct:'Tea',options:['Tea','Coffee','Juice','Milk']},
+  {word:'Broom',correct:'Sweep',options:['Sweep','Cook','Wash','Build']},
+  {word:'Doorbell',correct:'Visitor',options:['Visitor','Burglar','Neighbor','Friend']},
+  {word:'Thermometer',correct:'Temperature',options:['Temperature','Pressure','Weight','Speed']},
+  {word:'Alarm',correct:'Wake',options:['Wake','Sleep','Eat','Work']},
+  {word:'Soap',correct:'Clean',options:['Clean','Cook','Build','Paint']},
+  {word:'Umbrella',correct:'Rain',options:['Rain','Snow','Wind','Sun']},
+  // Sports & Games
+  {word:'Whistle',correct:'Referee',options:['Referee','Chef','Doctor','Artist']},
+  {word:'Crown',correct:'King',options:['King','Farmer','Teacher','Doctor']},
+  {word:'Trophy',correct:'Winner',options:['Winner','Loser','Player','Coach']},
+  {word:'Scoreboard',correct:'Score',options:['Score','Name','Date','Team']},
+  {word:'Podium',correct:'Winner',options:['Winner','Coach','Judge','Sponsor']},
+  {word:'Fumble',correct:'Football',options:['Football','Basketball','Tennis','Golf']},
+  {word:'Birdie',correct:'Golf',options:['Golf','Tennis','Cricket','Baseball']},
+  {word:'Checkmate',correct:'Chess',options:['Chess','Checkers','Cards','Dice']},
+  {word:'Dribble',correct:'Basketball',options:['Basketball','Football','Tennis','Golf']},
+  {word:'Wicket',correct:'Cricket',options:['Cricket','Baseball','Tennis','Golf']},
+  {word:'Bullseye',correct:'Archery',options:['Archery','Darts','Golf','Bowling']},
+  {word:'Lap',correct:'Swimming',options:['Swimming','Running','Cycling','Rowing']},
+  // History & Society
+  {word:'Throne',correct:'King',options:['King','Soldier','Merchant','Farmer']},
+  {word:'Scales',correct:'Justice',options:['Justice','Love','Courage','Hope']},
+  {word:'Quill',correct:'Writer',options:['Writer','Painter','Musician','Actor']},
+  {word:'Scroll',correct:'Ancient',options:['Ancient','Modern','Future','Present']},
+  {word:'Dungeon',correct:'Castle',options:['Castle','Palace','Temple','Mosque']},
+  {word:'Shield',correct:'Knight',options:['Knight','King','Farmer','Merchant']},
+  {word:'Catapult',correct:'War',options:['War','Peace','Trade','Harvest']},
+  {word:'Toga',correct:'Rome',options:['Rome','Greece','Egypt','Persia']},
+  {word:'Hieroglyph',correct:'Egypt',options:['Egypt','China','India','Greece']},
+  {word:'Gladiator',correct:'Rome',options:['Rome','Greece','Egypt','Babylon']},
+  // Space & Technology
+  {word:'Rocket',correct:'Space',options:['Space','Ocean','Forest','Cave']},
+  {word:'Satellite',correct:'Orbit',options:['Orbit','Flight','Swim','Drive']},
+  {word:'Astronaut',correct:'Space',options:['Space','Ocean','Mountain','Desert']},
+  {word:'Gravity',correct:'Planet',options:['Planet','Star','Comet','Asteroid']},
+  {word:'Solar',correct:'Sun',options:['Sun','Moon','Star','Planet']},
+  {word:'Binary',correct:'Computer',options:['Computer','Phone','TV','Radio']},
+  {word:'Password',correct:'Security',options:['Security','Speed','Storage','Display']},
+  {word:'Pixel',correct:'Screen',options:['Screen','Keyboard','Mouse','Speaker']},
+  {word:'Algorithm',correct:'Computer',options:['Computer','Robot','Camera','Printer']},
+  {word:'Modem',correct:'Internet',options:['Internet','Phone','TV','Radio']},
+  // Body & Health
+  {word:'Pulse',correct:'Heart',options:['Heart','Lung','Brain','Kidney']},
+  {word:'Calcium',correct:'Bone',options:['Bone','Muscle','Skin','Blood']},
+  {word:'Retina',correct:'Eye',options:['Eye','Ear','Nose','Mouth']},
+  {word:'Eardrum',correct:'Hearing',options:['Hearing','Sight','Smell','Touch']},
+  {word:'Cartilage',correct:'Joint',options:['Joint','Bone','Muscle','Nerve']},
+  {word:'Insulin',correct:'Diabetes',options:['Diabetes','Asthma','Cancer','Flu']},
+  {word:'Antibody',correct:'Immune',options:['Immune','Nervous','Digestive','Skeletal']},
+  {word:'Pulse',correct:'Wrist',options:['Wrist','Ankle','Elbow','Knee']},
+  // Weather & Environment
+  {word:'Drought',correct:'Desert',options:['Desert','Rainforest','Tundra','Ocean']},
+  {word:'Blizzard',correct:'Snow',options:['Snow','Rain','Wind','Hail']},
+  {word:'Thunder',correct:'Storm',options:['Storm','Rain','Sun','Cloud']},
+  {word:'Humidity',correct:'Tropical',options:['Tropical','Arctic','Desert','Temperate']},
+  {word:'Frost',correct:'Winter',options:['Winter','Summer','Spring','Autumn']},
+  {word:'Monsoon',correct:'Rain',options:['Rain','Snow','Wind','Drought']},
+  {word:'Avalanche',correct:'Snow',options:['Snow','Rain','Wind','Earthquake']},
+  {word:'Cyclone',correct:'Wind',options:['Wind','Rain','Snow','Hail']},
+  // Emotions & Abstract
+  {word:'Tear',correct:'Sadness',options:['Sadness','Joy','Anger','Fear']},
+  {word:'Laughter',correct:'Joy',options:['Joy','Sadness','Fear','Anger']},
+  {word:'Trembling',correct:'Fear',options:['Fear','Joy','Sadness','Love']},
+  {word:'Blush',correct:'Embarrassment',options:['Embarrassment','Joy','Anger','Fear']},
+  {word:'Yawn',correct:'Tired',options:['Tired','Hungry','Happy','Angry']},
+  {word:'Frown',correct:'Sadness',options:['Sadness','Joy','Surprise','Fear']},
+  {word:'Hug',correct:'Love',options:['Love','Anger','Fear','Disgust']},
+  // Transport
+  {word:'Oar',correct:'Boat',options:['Boat','Plane','Car','Train']},
+  {word:'Propeller',correct:'Plane',options:['Plane','Boat','Car','Train']},
+  {word:'Pedal',correct:'Bicycle',options:['Bicycle','Car','Boat','Plane']},
+  {word:'Runway',correct:'Airport',options:['Airport','Port','Station','Terminal']},
+  {word:'Cockpit',correct:'Pilot',options:['Pilot','Driver','Captain','Engineer']},
+  {word:'Caboose',correct:'Train',options:['Train','Bus','Boat','Plane']},
+  {word:'Mast',correct:'Sailboat',options:['Sailboat','Motorboat','Canoe','Kayak']},
+  {word:'Throttle',correct:'Engine',options:['Engine','Wheel','Brake','Gear']},
+  // Miscellaneous
+  {word:'Stamp',correct:'Post',options:['Post','Bank','Shop','School']},
+  {word:'Gown',correct:'Graduate',options:['Graduate','Doctor','Judge','Priest']},
+  {word:'Braille',correct:'Blind',options:['Blind','Deaf','Mute','Lame']},
+  {word:'Auction',correct:'Bid',options:['Bid','Buy','Sell','Trade']},
+  {word:'Census',correct:'Population',options:['Population','Economy','History','Geography']},
+  {word:'Verdict',correct:'Trial',options:['Trial','Election','Game','Exam']},
+  {word:'Diploma',correct:'Education',options:['Education','Work','Sport','Travel']},
+  {word:'Ballot',correct:'Election',options:['Election','Trial','Game','Survey']},
+  {word:'Mortgage',correct:'House',options:['House','Car','Business','Education']},
+  {word:'Hibernation',correct:'Bear',options:['Bear','Lion','Tiger','Wolf']},
+  {word:'Migration',correct:'Bird',options:['Bird','Fish','Whale','Butterfly']},
+  {word:'Camouflage',correct:'Hide',options:['Hide','Attack','Escape','Rest']},
+  {word:'Venom',correct:'Snake',options:['Snake','Dog','Cat','Horse']},
+  {word:'Sonar',correct:'Submarine',options:['Submarine','Plane','Tank','Rocket']},
+  {word:'Periscope',correct:'Submarine',options:['Submarine','Telescope','Microscope','Camera']},
+];
+
+function buildWordAssoc(body){
+  function fetchWA(){
+    let usedWords=[];
+    try{usedWords=JSON.parse(localStorage.getItem('bp_wa_words')||'[]');}catch(e){}
+    const usedSet=new Set([...usedWords,...sessionUsedWATopics]);
+    let available=WA_QUESTIONS.filter(q=>!usedSet.has(q.word));
+    // If all used, reset
+    if(available.length===0){
+      localStorage.removeItem('bp_wa_words');
+      sessionUsedWATopics=[];
+      available=[...WA_QUESTIONS];
+    }
+    const q=available[rand(0,available.length-1)];
+    sessionUsedWATopics.push(q.word);
+    const updated=[...new Set([...usedWords,q.word])].slice(-500);
+    localStorage.setItem('bp_wa_words',JSON.stringify(updated));
+    exData={correct:q.correct};
+    const shuffled=shuffle([...q.options]);
+    body.innerHTML=`<p class="ex-prompt" style="margin-top:1rem">Which word goes best with…</p>${ticker()}<div class="round-badge">Round ${rounds+1}</div><div class="wa-word">${q.word}</div><div class="wa-grid">${shuffled.map(o=>`<button class="wa-btn" onclick="chkWA('${o.replace(/'/g,"\\'")}',this)">${o}</button>`).join('')}</div><div id="waFb" class="feedback"></div>`;
+  }
+  window.chkWA=(chosen,btn)=>{
+    const ok=chosen===exData.correct,fb=document.getElementById('waFb');
+    document.querySelectorAll('.wa-btn').forEach(b=>{b.onclick=null;if(b.textContent===exData.correct)b.style.background='#d4f5e9';});
+    btn.style.borderColor=ok?'#00B894':'#d63031';
+    if(!ok)btn.style.background='#ffe8e8';
+    fb.className=ok?'feedback correct':'feedback wrong';
+    fb.textContent=ok?`✓ Correct! +10`:`Best match: ${exData.correct}`;
+    addScore(ok?10:0);setTimeout(fetchWA,900);
+  };
+  fetchWA();
+}
+
+// ═══════════════════════════════════════════
+// SPOT THE DIFFERENCE
+// ═══════════════════════════════════════════
+const STD_EMOJIS=['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐸','🐵','🐔','🐧','🐦','🦆','🦅','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🐛','🦋','🐌','🐞','🐜','🌸','🌹','🌺','🌻','🌼','🌷','🍀','🌿','🍁','🍄','🍎','🍊','🍋','🍇','🍓','🍒','🍑','🥝','🍍','🥭','⭐','🌙','☀️','❄️','🔥','💧','🌈','⚡','🎈','🎁','🎵','🎸','🎺','🎻','🎲','♟️','🎯','🏆','🥇','🎪'];
+function buildSpotDiff(body){
+  function next(){
+    const size=4;
+    const pool=shuffle([...STD_EMOJIS]).slice(0,size*size);
+    const grid=[...pool];
+    // Pick one cell to change
+    const diffIdx=rand(0,grid.length-1);
+    let replacement;
+    do{replacement=STD_EMOJIS[rand(0,STD_EMOJIS.length-1)];}while(replacement===grid[diffIdx]);
+    const gridB=[...grid];
+    gridB[diffIdx]=replacement;
+    exData={diffIdx,correct:replacement,original:grid[diffIdx]};
+
+    function renderGrid(cells,panelId,clickable){
+      return `<div class="std-panel"><div class="std-label">${panelId==='A'?'⬅ Original':'Changed ➡'}</div><div class="std-grid" style="grid-template-columns:repeat(${size},1fr)">${cells.map((em,i)=>`<div class="std-cell" id="cell${panelId}${i}" ${clickable?`onclick="chkStd(${i},this,'${panelId}')"`:''}>${em}</div>`).join('')}</div></div>`;
+    }
+
+    body.innerHTML=`<p class="ex-prompt" style="margin-top:.5rem">Tap the cell that changed in the right grid!</p>${ticker()}<div class="round-badge">Round ${rounds+1}</div><div class="std-container">${renderGrid(grid,'A',false)}${renderGrid(gridB,'B',true)}</div><div id="stdFb" class="feedback"></div>`;
+  }
+
+  window.chkStd=(idx,btn,panel)=>{
+    const ok=idx===exData.diffIdx,fb=document.getElementById('stdFb');
+    document.querySelectorAll('.std-cell').forEach(c=>c.onclick=null);
+    if(ok){
+      btn.classList.add('highlight');
+      document.getElementById(`cellA${idx}`).classList.add('highlight');
+    } else {
+      btn.classList.add('wrong-tap');
+      document.getElementById(`cellB${exData.diffIdx}`).classList.add('highlight');
+      document.getElementById(`cellA${exData.diffIdx}`).classList.add('highlight');
+    }
+    fb.className=ok?'feedback correct':'feedback wrong';
+    fb.textContent=ok?`✓ Found it! +10`:`It was ${exData.original} → ${exData.correct}`;
+    addScore(ok?10:0);setTimeout(next,1000);
+  };
+  next();
+}
+
+
+// ═══════════════════════════════════════════
+// NUMBER SEQUENCE
+// ═══════════════════════════════════════════
+function buildNumberSequence(body){
+  let seqLen=3; // starts at 3, grows on success
+
+  function nextRound(){
+    // Generate sequence of unique digits 1-9
+    const digits=shuffle([1,2,3,4,5,6,7,8,9]);
+    const sequence=digits.slice(0,seqLen);
+    exData={sequence,picked:[],phase:'show'};
+
+    // Build show screen with blank placeholders
+    body.innerHTML=`
+      <p class="ex-prompt" style="margin-top:.75rem">Watch the numbers carefully!</p>
+      ${ticker()}
+      <div class="nseq-level">Level: ${seqLen} numbers</div>
+      <div class="round-badge">Round ${rounds+1}</div>
+      <div class="nseq-display" id="nseqDisplay">
+        ${sequence.map((_,i)=>`<div class="nseq-digit hidden" id="nd${i}">?</div>`).join('')}
+      </div>
+      <p style="text-align:center;font-size:16px;color:#888" id="nseqMsg">Get ready…</p>`;
+
+    // Show numbers one by one, each for 1 second with 3 second delay between
+    let step=0;
+    const SHOW_MS=1000;
+    const DELAY_MS=3000; // 3 second between each number appearing
+
+    function showNext(){
+      if(step>=sequence.length){
+        // All shown — hide them all and show grid
+        setTimeout(()=>showGrid(body,sequence),800);
+        return;
+      }
+      const el=document.getElementById(`nd${step}`);
+      const msg=document.getElementById('nseqMsg');
+      if(!el){return;}
+      el.textContent=sequence[step];
+      el.classList.remove('hidden');
+      if(msg) msg.textContent=`Number ${step+1} of ${sequence.length}`;
+      setTimeout(()=>{
+        // Dim it after showing
+        if(el) el.classList.add('dim');
+        step++;
+        setTimeout(showNext, step<sequence.length ? DELAY_MS - SHOW_MS : 0);
+      }, SHOW_MS);
+    }
+
+    // Small delay before starting
+    setTimeout(showNext, 800);
+  }
+
+  function showGrid(body, sequence){
+    exData.picked=[];
+    exData.phase='pick';
+
+    function renderGrid(){
+      // Fresh shuffle every time player taps
+      const nums=shuffle([1,2,3,4,5,6,7,8,9]);
+      return nums.map((n,i)=>`<div class="nseq-btn" id="nsbtn${i}" onclick="nseqTap(${n},${i})">${n}</div>`).join('');
+    }
+
+    body.innerHTML=`
+      <p class="ex-prompt" style="margin-top:.75rem">Now tap the numbers <b>in order!</b></p>
+      ${ticker()}
+      <div class="nseq-level">Level: ${sequence.length} numbers</div>
+      <div class="nseq-dots" id="nseqDots">
+        ${sequence.map((_,i)=>`<div class="nseq-dot ${i===0?'active':''}" id="nsdot${i}"></div>`).join('')}
+      </div>
+      <div class="nseq-display" style="min-height:60px">
+        ${sequence.map((_,i)=>`<div class="nseq-digit dim" id="nans${i}">?</div>`).join('')}
+      </div>
+      <div class="nseq-grid" id="nseqGrid">${renderGrid()}</div>
+      <div id="nseqFb" class="feedback"></div>`;
+
+    window.nseqTap=(num, btnIdx)=>{
+      if(exData.phase!=='pick') return;
+      const {sequence, picked}=exData;
+      const step=picked.length;
+      const expected=sequence[step];
+
+      // Flash the tapped button
+      const btn=document.getElementById(`nsbtn${btnIdx}`);
+      if(btn){
+        btn.classList.add(num===expected?'correct':'wrong');
+        setTimeout(()=>{if(btn)btn.classList.remove('correct','wrong');},300);
+      }
+
+      if(num===expected){
+        // Correct!
+        picked.push(num);
+        // Show the number in the answer strip
+        const ansEl=document.getElementById(`nans${step}`);
+        if(ansEl){ansEl.textContent=num;ansEl.style.background='#d4f5e9';ansEl.style.color='#1a7a4a';}
+        // Update dots
+        const dot=document.getElementById(`nsdot${step}`);
+        if(dot){dot.classList.remove('active');dot.classList.add('filled');}
+        if(step+1<sequence.length){
+          const nextDot=document.getElementById(`nsdot${step+1}`);
+          if(nextDot) nextDot.classList.add('active');
+        }
+
+        // Reshuffle grid
+        document.getElementById('nseqGrid').innerHTML=renderGrid();
+
+        if(picked.length===sequence.length){
+          // All correct!
+          exData.phase='done';
+          const pts=sequence.length*10;
+          const fb=document.getElementById('nseqFb');
+          fb.className='feedback correct';
+          fb.textContent=`✓ Perfect! +${pts} — Level up! 🎉`;
+          addScore(pts);
+          seqLen=Math.min(seqLen+1,9); // max 9 digits
+          setTimeout(nextRound,1200);
+        }
+      } else {
+        // Wrong!
+        exData.phase='done';
+        // Reveal correct answer
+        sequence.forEach((n,i)=>{
+          const ansEl=document.getElementById(`nans${i}`);
+          if(ansEl){
+            ansEl.textContent=n;
+            ansEl.style.background= i<picked.length ? '#d4f5e9' : '#ffe8e8';
+            ansEl.style.color= i<picked.length ? '#1a7a4a' : '#c0392b';
+          }
+        });
+        const pts=picked.length*5;
+        const fb=document.getElementById('nseqFb');
+        fb.className='feedback wrong';
+        fb.textContent=`Oops! Got ${picked.length}/${sequence.length}. +${pts} — Staying at level ${seqLen}`;
+        addScore(pts);
+        // Stay at same level on wrong
+        setTimeout(nextRound,1400);
+      }
+    };
+  }
+
+  nextRound();
+}
+
+// ═══════════════════════════════════════════
+// REMEMBER THE SEQUENCE
+// ═══════════════════════════════════════════
+const RSEQ_POOL=['🐶','🐱','🐸','🐯','🦊','🐼','🐨','🦁','🐵','🐔','🦆','🦉','🐺','🐴','🦄','🐝','🦋','🐞','🌸','🌻','🌈','⭐','🔥','💧','🎈','🎁','🎵','🎸','🍎','🍊','🍋','🍇','🍓','🍒','🥝','🍄','🏆','🎯','🎲','♟️','🚀','🌙','☀️','❄️','🌊','🦀','🐙','🦜','🦩','🌵'];
+
+function buildRememberSeq(body){
+  const SEQ_LEN=4;
+  const POOL_SIZE=10;
+  const SHOW_SECS=10;
+
+  function nextRound(){
+    const poolShuffled=shuffle([...RSEQ_POOL]);
+    const sequence=poolShuffled.slice(0,SEQ_LEN);
+    const distractors=poolShuffled.slice(SEQ_LEN,POOL_SIZE);
+    const pickPool=shuffle([...sequence,...distractors]);
+    exData={sequence,pickPool,picked:[],phase:'show'};
+
+    let countdown=SHOW_SECS;
+    body.innerHTML=`
+      <p class="ex-prompt" style="margin-top:.75rem">Remember these <b>4 objects</b> in order!</p>
+      ${ticker()}
+      <div class="round-badge">Round ${rounds+1}</div>
+      <div class="rseq-show-grid">
+        ${sequence.map((em,i)=>`<div style="text-align:center">
+          <div class="rseq-show-cell">${em}</div>
+          <div class="rseq-show-num">${i+1}</div>
+        </div>`).join('')}
+      </div>
+      <div class="rseq-countdown" id="rseqCD">${countdown}</div>
+      <p style="text-align:center;font-size:16px;color:#888">Memorizing… ⏳</p>`;
+
+    const cdInt=setInterval(()=>{
+      countdown--;
+      const el=document.getElementById('rseqCD');
+      if(!el){clearInterval(cdInt);return;}
+      el.textContent=countdown;
+      if(countdown<=0){clearInterval(cdInt);showPickPhase(body,sequence,pickPool);}
+    },1000);
+  }
+
+  function showPickPhase(body,sequence,pickPool){
+    exData.picked=[];
+    exData.phase='pick';
+    body.innerHTML=`
+      <p class="ex-prompt" style="margin-top:.75rem">Now tap them <b>in the same order!</b></p>
+      ${ticker()}
+      <div class="round-badge">Round ${rounds+1} — tap in order 1 → 2 → 3 → 4</div>
+      <div class="rseq-progress" id="rseqProg">
+        ${sequence.map((_,i)=>`<div class="rseq-prog-dot ${i===0?'active':''}" id="rdot${i}">${i+1}</div>`).join('')}
+      </div>
+      <div class="rseq-pick-grid" id="rseqGrid">
+        ${pickPool.map((em,i)=>`<div class="rseq-pick-cell" id="rpick${i}" onclick="rseqTap(${i})">${em}</div>`).join('')}
+      </div>
+      <div id="rseqFb" class="feedback"></div>`;
+  }
+
+  window.rseqTap=(idx)=>{
+    if(exData.phase!=='pick')return;
+    const {sequence,pickPool,picked}=exData;
+    const chosen=pickPool[idx];
+    const step=picked.length;
+    const expected=sequence[step];
+    const cell=document.getElementById(`rpick${idx}`);
+    cell.onclick=null;
+
+    if(chosen===expected){
+      cell.classList.add('selected');
+      const numEl=document.createElement('div');
+      numEl.className='rseq-seq-num';
+      numEl.textContent=step+1;
+      cell.appendChild(numEl);
+      picked.push(chosen);
+
+      document.getElementById(`rdot${step}`).classList.remove('active');
+      document.getElementById(`rdot${step}`).classList.add('done');
+      if(step+1<sequence.length) document.getElementById(`rdot${step+1}`).classList.add('active');
+
+      if(picked.length===sequence.length){
+        exData.phase='done';
+        setTimeout(()=>{
+          document.querySelectorAll('.rseq-pick-cell.selected').forEach(c=>c.classList.replace('selected','correct'));
+          const fb=document.getElementById('rseqFb');
+          fb.className='feedback correct';
+          fb.textContent=`✓ Perfect sequence! +${SEQ_LEN*5}`;
+          addScore(SEQ_LEN*5);
+          setTimeout(nextRound,1100);
+        },200);
+      }
+    } else {
+      exData.phase='done';
+      cell.classList.add('wrong');
+      pickPool.forEach((em,i)=>{
+        if(sequence.slice(picked.length).includes(em)){
+          const c=document.getElementById(`rpick${i}`);
+          if(c&&!c.classList.contains('selected'))c.classList.add('missed');
+        }
+      });
+      const pts=Math.max(0,picked.length*5);
+      const fb=document.getElementById('rseqFb');
+      fb.className='feedback wrong';
+      fb.textContent=`Oops! Got ${picked.length}/${sequence.length} right. +${pts}`;
+      addScore(pts);
+      setTimeout(nextRound,1300);
+    }
+  };
+
+  nextRound();
+}
+
+// Reset odd one out question tracking each new day
+function dailyReset(){
+  // Note: we no longer clear used word/topic lists on daily reset.
+  // They accumulate permanently so players never see repeats across days.
+  // Lists are capped at 200 entries and only auto-cycle when exhausted.
+  localStorage.setItem('bp_odd_last_day',today());
+}
+dailyReset();
+
+const savedName=localStorage.getItem('bp_name');
+const savedGroup=localStorage.getItem('bp_group');
+const savedId=localStorage.getItem('bp_id');
+if(savedName&&savedGroup){
+  myName=savedName;myGroup=savedGroup;myId=savedId||`${savedGroup}_${savedName.toLowerCase().replace(/\s+/g,'_')}`;
+  initHome();
+  showScreen('homeScreen');
+}
+</script>
+</body>
+</html>
